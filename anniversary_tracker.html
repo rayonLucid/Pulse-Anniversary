@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Anniversary Tracker — Cherished Milestones</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for celebratory elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-sm shadow-rose-200">
+                    <i data-lucide="heart" class="w-5 h-5 fill-current"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg sm:text-xl text-stone-900 tracking-tight leading-none">Pulse Anniversary Tracker!</h1>
+                    <p class="text-[11px] text-stone-500 font-medium tracking-wide uppercase mt-0.5 hidden sm:block">Anniversaries &amp; Birthdays</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Export JSON -->
+                <button id="btn-export" title="Export Backup (JSON)" class="p-2 sm:px-3 sm:py-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors flex items-center gap-1.5 text-sm font-medium border border-transparent hover:border-stone-200">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Export</span>
+                </button>
+
+                <!-- Import JSON -->
+                <label for="input-import" title="Import Backup (JSON)" class="cursor-pointer p-2 sm:px-3 sm:py-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors flex items-center gap-1.5 text-sm font-medium border border-transparent hover:border-stone-200">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Import</span>
+                    <input type="file" id="input-import" accept=".json" class="hidden">
+                </label>
+
+                <!-- Reset Sample Data -->
+                <button id="btn-reset-samples" title="Reset / Restore Samples" class="hidden p-2 sm:px-3 sm:py-2 rounded-xl text-stone-600 hover:text-rose-700 hover:bg-rose-50 transition-colors flex items-center gap-1.5 text-sm font-medium border border-transparent hover:border-rose-200">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Reset Samples</span>
+                </button>
+
+                <!-- Primary Add Button -->
+                <button id="btn-open-add" class="bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-700 hover:to-rose-600 text-white px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-medium text-sm shadow-sm shadow-rose-200 transition-all flex items-center gap-1.5 active:scale-[0.98]">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Add Event</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        <!-- Hero Countdown Banner -->
+        <section id="hero-banner" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-900 via-rose-800 to-amber-900 text-white p-6 sm:p-8 lg:p-10 shadow-xl shadow-rose-900/10">
+            <!-- Decorative subtle background circles -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-rose-500/20 blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-500/20 blur-2xl pointer-events-none"></div>
+
+            <div id="hero-content" class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <!-- Left Details -->
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-rose-100 text-xs font-medium tracking-wide uppercase">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span id="hero-badge">Next Upcoming Celebration</span>
+                    </div>
+                    <h2 id="hero-title" class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+                        Loading milestones...
+                    </h2>
+                    <p id="hero-subtitle" class="text-rose-100/90 text-base sm:text-lg font-normal flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <!-- Filled dynamically -->
+                    </p>
+                    <div id="hero-gift-pill" class="pt-1 hidden">
+                        <span class="inline-flex items-center gap-2 text-xs sm:text-sm bg-black/20 border border-white/10 rounded-xl px-3.5 py-1.5 text-amber-200">
+                            <i data-lucide="gift" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                            <span id="hero-gift-text"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right Live Countdown Grid -->
+                <div id="hero-countdown-wrapper" class="grid grid-cols-4 gap-2.5 sm:gap-4 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-days" class="text-2xl sm:text-4xl font-bold tabular-nums tracking-tight text-white">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-rose-200 mt-1 font-medium">Days</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-hours" class="text-2xl sm:text-4xl font-bold tabular-nums tracking-tight text-white">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-rose-200 mt-1 font-medium">Hours</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-minutes" class="text-2xl sm:text-4xl font-bold tabular-nums tracking-tight text-white">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-rose-200 mt-1 font-medium">Mins</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 sm:p-4 text-center min-w-[70px] sm:min-w-[88px]">
+                        <div id="cd-seconds" class="text-2xl sm:text-4xl font-bold tabular-nums tracking-tight text-amber-300">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-rose-200 mt-1 font-medium">Secs</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Stats Bar -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-stone-500">Total Tracked</p>
+                    <p id="stat-total" class="text-2xl font-bold text-stone-900 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="party-popper" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-stone-500">Upcoming This Month</p>
+                    <p id="stat-month" class="text-2xl font-bold text-stone-900 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="award" class="w-6 h-6"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wider text-stone-500">Next Milestone</p>
+                    <p id="stat-next-milestone" class="text-lg sm:text-xl font-bold text-stone-900 mt-0.5 truncate">—</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Search Controls -->
+        <section class="flex flex-col gap-3.5 bg-white p-4 rounded-2xl border border-stone-200/80 shadow-sm">
+            <!-- Top Row: Event Type View Tabs & Search -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Event Type Filter Tabs with Live Counts -->
+                <div id="type-filters" class="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200/70 self-start overflow-x-auto max-w-full">
+                    <button data-type="all" class="type-tab active px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-stone-900 shadow-sm flex items-center gap-2 shrink-0">
+                        <span>All Events</span>
+                        <span id="count-type-all" class="text-xs px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-700 font-bold">0</span>
+                    </button>
+                    <button data-type="anniversary" class="type-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0">
+                        <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+                        <span>Anniversaries</span>
+                        <span id="count-type-anniversary" class="text-xs px-1.5 py-0.5 rounded-md bg-stone-200/70 text-stone-600 font-semibold">0</span>
+                    </button>
+                    <button data-type="birthday" class="type-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0">
+                        <i data-lucide="cake" class="w-3.5 h-3.5 text-amber-500"></i>
+                        <span>Birthdays</span>
+                        <span id="count-type-birthday" class="text-xs px-1.5 py-0.5 rounded-md bg-stone-200/70 text-stone-600 font-semibold">0</span>
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="input-search" placeholder="Search name, zodiac, gift, notes..." class="w-full pl-10 pr-9 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+                    <button id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Second Row: Dynamic Category Filter Pills -->
+            <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-stone-100 no-scrollbar">
+                <!-- Populated dynamically based on active event type -->
+            </div>
+        </section>
+
+        <!-- Anniversaries & Birthdays Grid -->
+        <section>
+            <div id="anniversaries-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Cards injected here via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white rounded-3xl border border-dashed border-stone-300 p-12 text-center max-w-lg mx-auto my-8">
+                <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="calendar-plus" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-stone-900">No celebrations found</h3>
+                <p id="empty-state-desc" class="text-stone-500 text-sm mt-2 mb-6">
+                    Start tracking your cherished anniversaries, birthdays, and milestones.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-empty-add" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-sm transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add First Event
+                    </button>
+                    <button id="btn-empty-samples" class="bg-stone-100 hover:bg-stone-200 text-stone-700 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Load Sample Events
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200/80 bg-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <p>Stored locally in your browser. Your data never leaves your device.</p>
+            <p id="db-status" class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Initializing Storage...</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Add / Edit Modal -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div id="modal-panel" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-100 transform transition-all my-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+                <div>
+                    <h3 id="modal-title" class="font-serif text-2xl font-bold text-stone-900">Add Celebration</h3>
+                    <p id="modal-subtitle" class="text-xs text-stone-500 mt-0.5">Save an anniversary or birthday to track countdowns &amp; milestones.</p>
+                </div>
+                <button id="btn-close-modal" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="anniversary-form" class="space-y-5 mt-5" novalidate>
+                <input type="hidden" id="field-id">
+                <input type="hidden" id="field-type" value="anniversary">
+
+                <!-- Event Type Switcher -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Event Type</label>
+                    <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-stone-100 rounded-2xl border border-stone-200/80">
+                        <button type="button" id="btn-type-anniversary" data-event-type="anniversary" class="event-type-btn py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-white text-rose-700 shadow-sm">
+                            <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+                            <span>Anniversary</span>
+                        </button>
+                        <button type="button" id="btn-type-birthday" data-event-type="birthday" class="event-type-btn py-2.5 px-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all text-stone-600 hover:text-stone-900">
+                            <i data-lucide="cake" class="w-4 h-4 text-amber-500"></i>
+                            <span>Birthday</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Title / Person's Name -->
+                <div>
+                    <label for="field-title" id="label-title" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Couple / Milestone Title <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="field-title" required placeholder="e.g., Wedding Anniversary, First Date, Workaversary" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+                    <p id="error-title" class="hidden text-xs text-rose-600 mt-1">Please enter a title or name.</p>
+                </div>
+
+                <!-- Date & Category Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="field-date" id="label-date" class="block text-sm font-medium text-stone-700 mb-1.5">
+                            Anniversary Date <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" id="field-date" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+                        <p id="error-date" class="hidden text-xs text-rose-600 mt-1">Please select a valid date.</p>
+                    </div>
+
+                    <div>
+                        <label for="field-category" class="block text-sm font-medium text-stone-700 mb-1.5">
+                            Category
+                        </label>
+                        <select id="field-category" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-stone-900 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+                            <!-- Options dynamically populated based on event type -->
+                        </select>
+                    </div>
+
+                    <!-- WhatsApp Number -->
+<div>
+    <label for="field-phone" class="block text-sm font-medium text-stone-700 mb-1.5">
+        WhatsApp Number <span class="text-stone-400 font-normal">(Optional)</span>
+    </label>
+    <input type="tel" id="field-phone" inputmode="numeric"
+           placeholder="e.g., 2348012345678 (country code, no + or spaces)"
+           class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all">
+    <p class="text-[11px] text-stone-400 mt-1">Digits only, including country code. Used to prefill Quick WhatsApp messages.</p>
+</div>
+                </div>
+
+                <!-- Accent Color Selector -->
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-2">Card Accent Color</label>
+                    <div id="color-picker" class="flex flex-wrap items-center gap-3">
+                        <button type="button" data-color="rose" class="color-swatch w-8 h-8 rounded-full bg-rose-500 ring-2 ring-offset-2 ring-rose-500 transition-transform scale-110" title="Rose"></button>
+                        <button type="button" data-color="amber" class="color-swatch w-8 h-8 rounded-full bg-amber-500 ring-offset-2 hover:scale-105 transition-transform" title="Amber Gold"></button>
+                        <button type="button" data-color="emerald" class="color-swatch w-8 h-8 rounded-full bg-emerald-500 ring-offset-2 hover:scale-105 transition-transform" title="Emerald"></button>
+                        <button type="button" data-color="sky" class="color-swatch w-8 h-8 rounded-full bg-sky-500 ring-offset-2 hover:scale-105 transition-transform" title="Sky Blue"></button>
+                        <button type="button" data-color="violet" class="color-swatch w-8 h-8 rounded-full bg-violet-500 ring-offset-2 hover:scale-105 transition-transform" title="Violet"></button>
+                        <button type="button" data-color="stone" class="color-swatch w-8 h-8 rounded-full bg-stone-600 ring-offset-2 hover:scale-105 transition-transform" title="Slate Stone"></button>
+                    </div>
+                    <input type="hidden" id="field-color" value="rose">
+                </div>
+
+                <!-- Notes / Gift Wishlist -->
+                <div>
+                    <label for="field-notes" id="label-notes" class="block text-sm font-medium text-stone-700 mb-1.5">
+                        Notes &amp; Memories <span class="text-stone-400 font-normal">(Optional)</span>
+                    </label>
+                    <textarea id="field-notes" rows="3" placeholder="Where did it happen? Gift ideas or special details to remember..." class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all resize-none"></textarea>
+                </div>
+
+                <!-- Modal Footer Buttons -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-stone-100">
+                    <button type="button" id="btn-cancel-modal" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" id="btn-submit-modal" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-sm shadow-rose-200 transition-all flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span id="btn-save-text">Save Celebration</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal (Replaces native confirm()) -->
+    <div id="confirm-backdrop" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-100">
+            <div class="flex items-start gap-4">
+                <div id="confirm-icon-wrap" class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h4 id="confirm-title" class="font-serif text-xl font-bold text-stone-900">Confirm Action</h4>
+                    <p id="confirm-message" class="text-sm text-stone-600 mt-1.5 leading-relaxed">Are you sure you want to proceed?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-stone-100">
+                <button id="btn-confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors">
+                    Cancel
+                </button>
+                <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+<!-- WhatsApp Quick Message Modal -->
+<div id="wa-backdrop" class="fixed inset-0 bg-stone-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-100">
+        <div class="flex items-start justify-between gap-3 pb-4 border-b border-stone-100">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 class="font-serif text-xl font-bold text-stone-900">Quick WhatsApp Message</h4>
+                    <p id="wa-recipient" class="text-xs text-stone-500 mt-0.5"></p>
+                </div>
+            </div>
+            <button id="btn-wa-close" class="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="mt-4 space-y-3">
+            <div>
+                <label for="wa-phone" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">WhatsApp Number</label>
+                <input type="tel" id="wa-phone" inputmode="numeric" placeholder="e.g., 2348012345678"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                <p class="text-[11px] text-stone-400 mt-1">Leave blank to pick a contact inside WhatsApp.</p>
+            </div>
+            <div>
+                <label for="wa-message" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Message</label>
+                <textarea id="wa-message" rows="4"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 resize-none"></textarea>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 mt-5 pt-4 border-t border-stone-100">
+            <button id="btn-wa-copy" class="px-3.5 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors inline-flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-4 h-4"></i> Copy
+            </button>
+            <button id="btn-wa-cancel" class="px-3.5 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors">Cancel</button>
+            <button id="btn-wa-send" class="px-4 py-2 rounded-xl text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors inline-flex items-center gap-1.5">
+                <i data-lucide="send" class="w-4 h-4"></i> Open WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 0. REFERENCE CONSTANTS & MILESTONE / ZODIAC HELPERS
+         * ============================================================================
+         */
+        const CATEGORY_OPTIONS = {
+            anniversary: ['Wedding', 'Dating', 'Engagement', 'Workaversary', 'Friendship', 'Other'],
+            birthday: ['Family', 'Best Friend', 'Partner', 'Friend', 'Colleague', 'Other']
+        };
+
+        const MAJOR_BIRTHDAY_MILESTONES = new Set([1, 5, 10, 13, 16, 18, 20, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90, 100]);
+
+        const BIRTHSTONES = [
+            'Garnet', 'Amethyst', 'Aquamarine', 'Diamond', 'Emerald', 'Pearl / Alexandrite',
+            'Ruby', 'Peridot', 'Sapphire', 'Opal / Tourmaline', 'Topaz / Citrine', 'Turquoise / Tanzanite'
+        ];
+
+        const ANNIVERSARY_GIFTS = {
+            1: { traditional: 'Paper', modern: 'Clocks' },
+            2: { traditional: 'Cotton', modern: 'China' },
+            3: { traditional: 'Leather', modern: 'Crystal / Glass' },
+            4: { traditional: 'Fruit & Flowers', modern: 'Appliances' },
+            5: { traditional: 'Wood', modern: 'Silverware' },
+            6: { traditional: 'Candy / Iron', modern: 'Wood' },
+            7: { traditional: 'Wool / Copper', modern: 'Desk Sets' },
+            8: { traditional: 'Bronze / Pottery', modern: 'Linen / Lace' },
+            9: { traditional: 'Pottery / Willow', modern: 'Leather' },
+            10: { traditional: 'Tin / Aluminum', modern: 'Diamond Jewelry' },
+            15: { traditional: 'Crystal', modern: 'Watches' },
+            20: { traditional: 'China', modern: 'Platinum' },
+            25: { traditional: 'Silver', modern: 'Silver' },
+            30: { traditional: 'Pearl', modern: 'Diamond' },
+            35: { traditional: 'Coral', modern: 'Jade' },
+            40: { traditional: 'Ruby', modern: 'Ruby' },
+            45: { traditional: 'Sapphire', modern: 'Sapphire' },
+            50: { traditional: 'Gold', modern: 'Gold' },
+            60: { traditional: 'Diamond', modern: 'Diamond' }
+        };
+
+        function getGiftThemeForYear(year) {
+            const y = Math.max(1, Number(year) || 1);
+            if (ANNIVERSARY_GIFTS[y]) return ANNIVERSARY_GIFTS[y];
+            const milestones = Object.keys(ANNIVERSARY_GIFTS).map(Number).sort((a, b) => a - b);
+            let closest = milestones[0];
+            for (const m of milestones) {
+                if (m <= y) closest = m;
+            }
+            return ANNIVERSARY_GIFTS[closest] || { traditional: 'Keepsake', modern: 'Experience' };
+        }
+
+        function getZodiacSign(monthIndex, day) {
+            // monthIndex is 0-based (0 = Jan, 11 = Dec)
+            const m = monthIndex + 1;
+            const d = Number(day) || 1;
+            if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return { name: 'Aquarius', symbol: '♒' };
+            if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return { name: 'Pisces', symbol: '♓' };
+            if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return { name: 'Aries', symbol: '♈' };
+            if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return { name: 'Taurus', symbol: '♉' };
+            if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return { name: 'Gemini', symbol: '♊' };
+            if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return { name: 'Cancer', symbol: '♋' };
+            if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return { name: 'Leo', symbol: '♌' };
+            if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return { name: 'Virgo', symbol: '♍' };
+            if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return { name: 'Libra', symbol: '♎' };
+            if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return { name: 'Scorpio', symbol: '♏' };
+            if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return { name: 'Sagittarius', symbol: '♐' };
+            return { name: 'Capricorn', symbol: '♑' };
+        }
+
+        /**
+         * ============================================================================
+         * 1. RESILIENT STORAGE ENGINE (`AnniversaryDB` with IndexedDB + Fallback)
+         * ============================================================================
+         * Handles IndexedDB initialization, clean v2 upgrades, blocked/error recovery,
+         * and automatic localStorage/in-memory fallback in restricted iframe contexts.
+         */
+        class AnniversaryDB {
+            constructor(dbName = 'KeepsakeEventsDB', version = 1) {
+                this.dbName = dbName;
+                this.version = version;
+                this.storeName = 'events';
+                this.fallbackKey = 'keepsake_fallback_records_v2';
+                this.db = null;
+                this.useFallback = false;
+                this.fallbackModeLabel = 'IndexedDB Active';
+                this.memoryRecords = [];
+                this.nextFallbackId = 1;
+            }
+
+            /**
+             * Sanitizes a record so only valid cloneable primitives are persisted,
+             * and strictly omits `id` unless a valid finite numeric ID is provided.
+             */
+            sanitizeRecord(item, { includeId = false } = {}) {
+                const clean = {
+                    type: item && item.type === 'birthday' ? 'birthday' : 'anniversary',
+                    title: String(item?.title || '').trim(),
+                    date: String(item?.date || '').trim(),
+                    category: String(item?.category || 'Other').trim(),
+                    color: String(item?.color || (item?.type === 'birthday' ? 'amber' : 'rose')).trim(),
+                    phone: String(item?.phone || '').replace(/\D/g, ''),  
+                    notes: String(item?.notes || '').trim(),
+                    createdAt: typeof item?.createdAt === 'string' && item.createdAt
+                        ? item.createdAt
+                        : new Date().toISOString()
+                };
+
+                if (item?.updatedAt && typeof item.updatedAt === 'string') {
+                    clean.updatedAt = item.updatedAt;
+                }
+
+                if (includeId && item && item.id !== undefined && item.id !== null && item.id !== '') {
+                    const numId = Number(item.id);
+                    if (Number.isFinite(numId) && numId > 0) {
+                        clean.id = numId;
+                    }
+                }
+
+                return clean;
+            }
+
+            /**
+             * Activates localStorage (or in-memory if localStorage is also blocked) fallback.
+             */
+            enableFallback(reason = '') {
+                if (reason) {
+                    console.warn('Switching Pulse Anniversary Tracker storage to local fallback:', reason);
+                }
+                this.useFallback = true;
+                try {
+                    const raw = localStorage.getItem(this.fallbackKey);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    this.memoryRecords = Array.isArray(parsed)
+                        ? parsed.map(r => this.sanitizeRecord(r, { includeId: true }))
+                        : [];
+                    const maxId = this.memoryRecords.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0);
+                    this.nextFallbackId = maxId + 1;
+                    this.fallbackModeLabel = 'Local Storage Fallback Active';
+                } catch (e) {
+                    this.memoryRecords = [];
+                    this.nextFallbackId = 1;
+                    this.fallbackModeLabel = 'In-Memory Fallback Active';
+                }
+            }
+
+            persistFallback() {
+                try {
+                    localStorage.setItem(this.fallbackKey, JSON.stringify(this.memoryRecords));
+                } catch (e) {
+                    // Keep working in-memory if localStorage quota/access is restricted
+                }
+            }
+
+            /**
+             * Opens IndexedDB with timeout, onblocked, and SecurityError/InvalidStateError resilience.
+             */
+            async open() {
+                if (this.useFallback) return null;
+                if (this.db) return this.db;
+
+                if (typeof indexedDB === 'undefined') {
+                    this.enableFallback('indexedDB is undefined in this environment');
+                    return null;
+                }
+
+                return new Promise((resolve) => {
+                    let settled = false;
+                    const finishWithFallback = (reason) => {
+                        if (settled) return;
+                        settled = true;
+                        this.enableFallback(reason);
+                        resolve(null);
+                    };
+
+                    // Guard against hung/blocked open requests in sandboxed frames
+                    const openTimer = setTimeout(() => {
+                        finishWithFallback('IndexedDB open timed out');
+                    }, 1200);
+
+                    let request;
+                    try {
+                        request = indexedDB.open(this.dbName, this.version);
+                    } catch (err) {
+                        clearTimeout(openTimer);
+                        finishWithFallback(err?.message || 'indexedDB.open threw synchronously');
+                        return;
+                    }
+
+                    request.onblocked = () => {
+                        clearTimeout(openTimer);
+                        finishWithFallback('IndexedDB upgrade blocked by another connection');
+                    };
+
+                    request.onupgradeneeded = (event) => {
+                        try {
+                            const db = event.target.result;
+                            const tx = event.target.transaction;
+                            let store;
+
+                            if (!db.objectStoreNames.contains(this.storeName)) {
+                                store = db.createObjectStore(this.storeName, {
+                                    keyPath: 'id',
+                                    autoIncrement: true
+                                });
+                                store.createIndex('date', 'date', { unique: false });
+                                store.createIndex('category', 'category', { unique: false });
+                                store.createIndex('type', 'type', { unique: false });
+                            } else {
+                                store = tx.objectStore(this.storeName);
+                                if (!store.indexNames.contains('type')) {
+                                    store.createIndex('type', 'type', { unique: false });
+                                }
+                            }
+                        } catch (upgradeErr) {
+                            console.error('IndexedDB upgrade error:', upgradeErr?.message || upgradeErr);
+                        }
+                    };
+
+                    request.onsuccess = (event) => {
+                        clearTimeout(openTimer);
+                        if (settled) return;
+                        settled = true;
+                        this.db = event.target.result;
+                        this.fallbackModeLabel = 'IndexedDB Active';
+
+                        this.db.onversionchange = () => {
+                            if (this.db) {
+                                this.db.close();
+                                this.db = null;
+                            }
+                        };
+
+                        resolve(this.db);
+                    };
+
+                    request.onerror = (event) => {
+                        clearTimeout(openTimer);
+                        const errMsg = event.target?.error?.message || 'Unknown IndexedDB open error';
+                        console.error('IndexedDB open error:', errMsg);
+                        finishWithFallback(errMsg);
+                    };
+                });
+            }
+
+            /**
+             * Retrieves all stored anniversary and birthday records.
+             */
+            async getAll() {
+                await this.open();
+
+                if (this.useFallback) {
+                    return this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true }));
+                }
+
+                return new Promise((resolve) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readonly');
+                        const store = tx.objectStore(this.storeName);
+                        const request = store.getAll();
+
+                        request.onsuccess = () => {
+                            const rows = Array.isArray(request.result) ? request.result : [];
+                            resolve(rows.map(r => this.sanitizeRecord(r, { includeId: true })));
+                        };
+                        request.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Failed to read records';
+                            console.error('IndexedDB getAll error:', errMsg);
+                            this.enableFallback(errMsg);
+                            resolve(this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true })));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB getAll');
+                        resolve(this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true })));
+                    }
+                });
+            }
+
+            /**
+             * Alias for getAll() for backward/forward compatibility.
+             */
+            async getAllEvents() {
+                return this.getAll();
+            }
+
+            /**
+             * Unified save helper: updates if numeric `id` exists, otherwise adds a new record.
+             */
+            async save(item) {
+                const numId = Number(item?.id);
+                if (item && item.id !== undefined && item.id !== null && item.id !== '' && Number.isFinite(numId) && numId > 0) {
+                    return this.update({ ...item, id: numId });
+                }
+                return this.add(item);
+            }
+
+            /**
+             * Adds a new record without an `id` property so autoIncrement assigns it cleanly.
+             */
+            async add(item) {
+                await this.open();
+                const cleanItem = this.sanitizeRecord(item, { includeId: false });
+
+                if (this.useFallback) {
+                    const assignedId = this.nextFallbackId++;
+                    this.memoryRecords.push({ ...cleanItem, id: assignedId });
+                    this.persistFallback();
+                    return assignedId;
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+                        const request = store.add(cleanItem);
+
+                        request.onsuccess = () => resolve(request.result);
+                        request.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Failed to add record';
+                            console.error('IndexedDB add error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                        tx.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Transaction failed while adding record';
+                            console.error('IndexedDB add tx error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB add');
+                        const assignedId = this.nextFallbackId++;
+                        this.memoryRecords.push({ ...cleanItem, id: assignedId });
+                        this.persistFallback();
+                        resolve(assignedId);
+                    }
+                });
+            }
+
+            /**
+             * Updates an existing record by valid numeric `id`.
+             */
+            async update(item) {
+                await this.open();
+                const updatedItem = this.sanitizeRecord(
+                    { ...item, updatedAt: new Date().toISOString() },
+                    { includeId: true }
+                );
+
+                if (!updatedItem.id) {
+                    return this.add(updatedItem);
+                }
+
+                if (this.useFallback) {
+                    const idx = this.memoryRecords.findIndex(r => Number(r.id) === updatedItem.id);
+                    if (idx !== -1) {
+                        this.memoryRecords[idx] = updatedItem;
+                    } else {
+                        this.memoryRecords.push(updatedItem);
+                    }
+                    this.persistFallback();
+                    return updatedItem.id;
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+                        const request = store.put(updatedItem);
+
+                        request.onsuccess = () => resolve(request.result);
+                        request.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Failed to update record';
+                            console.error('IndexedDB update error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                        tx.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Transaction failed while updating record';
+                            console.error('IndexedDB update tx error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB update');
+                        const idx = this.memoryRecords.findIndex(r => Number(r.id) === updatedItem.id);
+                        if (idx !== -1) this.memoryRecords[idx] = updatedItem;
+                        else this.memoryRecords.push(updatedItem);
+                        this.persistFallback();
+                        resolve(updatedItem.id);
+                    }
+                });
+            }
+
+            /**
+             * Deletes a single record by id.
+             */
+            async delete(id) {
+                await this.open();
+                const targetId = Number(id);
+
+                if (this.useFallback) {
+                    this.memoryRecords = this.memoryRecords.filter(r => Number(r.id) !== targetId);
+                    this.persistFallback();
+                    return true;
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+                        const request = store.delete(targetId);
+
+                        request.onsuccess = () => resolve(true);
+                        request.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Failed to delete record';
+                            console.error('IndexedDB delete error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB delete');
+                        this.memoryRecords = this.memoryRecords.filter(r => Number(r.id) !== targetId);
+                        this.persistFallback();
+                        resolve(true);
+                    }
+                });
+            }
+
+            /**
+             * Clears all records in the object store.
+             */
+            async clearAll() {
+                await this.open();
+
+                if (this.useFallback) {
+                    this.memoryRecords = [];
+                    this.persistFallback();
+                    return true;
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+                        const request = store.clear();
+
+                        request.onsuccess = () => resolve(true);
+                        request.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Failed to clear records';
+                            console.error('IndexedDB clearAll error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB clearAll');
+                        this.memoryRecords = [];
+                        this.persistFallback();
+                        resolve(true);
+                    }
+                });
+            }
+
+            /**
+             * Alias for clearAll().
+             */
+            async clear() {
+                return this.clearAll();
+            }
+
+            /**
+             * Bulk inserts an array of sanitized records (used for sample data & JSON import).
+             */
+            async bulkAdd(items) {
+                await this.open();
+
+                if (this.useFallback) {
+                    items.forEach((item) => {
+                        const clean = this.sanitizeRecord(item, { includeId: false });
+                        this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
+                    });
+                    this.persistFallback();
+                    return true;
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+
+                        items.forEach((item) => {
+                            const clean = this.sanitizeRecord(item, { includeId: false });
+                            store.add(clean);
+                        });
+
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Bulk add failed';
+                            console.error('IndexedDB bulkAdd error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB bulkAdd');
+                        items.forEach((item) => {
+                            const clean = this.sanitizeRecord(item, { includeId: false });
+                            this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
+                        });
+                        this.persistFallback();
+                        resolve(true);
+                    }
+                });
+            }
+
+            /**
+             * Bulk upserts records (preserves numeric IDs if present, otherwise auto-increments).
+             */
+            async bulkPut(items) {
+                await this.open();
+
+                if (this.useFallback) {
+                    items.forEach((item) => {
+                        const clean = this.sanitizeRecord(item, { includeId: true });
+                        if (clean.id) {
+                            const idx = this.memoryRecords.findIndex(r => Number(r.id) === clean.id);
+                            if (idx !== -1) {
+                                this.memoryRecords[idx] = clean;
+                            } else {
+                                this.memoryRecords.push(clean);
+                            }
+                            this.nextFallbackId = Math.max(this.nextFallbackId, clean.id + 1);
+                        } else {
+                            this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
+                        }
+                    });
+                    this.persistFallback();
+                    return true;
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tx = this.db.transaction(this.storeName, 'readwrite');
+                        const store = tx.objectStore(this.storeName);
+
+                        items.forEach((item) => {
+                            const clean = this.sanitizeRecord(item, { includeId: true });
+                            store.put(clean);
+                        });
+
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = (event) => {
+                            const errMsg = event.target?.error?.message || 'Bulk put failed';
+                            console.error('IndexedDB bulkPut error:', errMsg);
+                            reject(new Error(errMsg));
+                        };
+                    } catch (err) {
+                        this.enableFallback(err?.message || 'Exception during IndexedDB bulkPut');
+                        return this.bulkPut(items).then(resolve).catch(reject);
+                    }
+                });
+            }
+        }
+
+        /**
+         * Parses a YYYY-MM-DD string into a local midnight Date object without timezone drift.
+         */
+        function parseLocalDate(dateStr) {
+            const parts = String(dateStr || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) {
+                return new Date();
+            }
+            return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+        }
+
+        /**
+         * Returns the English ordinal suffix for a positive integer (1st, 2nd, 3rd, 4th...).
+         */
+        function getOrdinal(n) {
+            const num = Math.abs(Math.floor(Number(n) || 0));
+            const mod100 = num % 100;
+            if (mod100 >= 11 && mod100 <= 13) return `${num}th`;
+            switch (num % 10) {
+                case 1: return `${num}st`;
+                case 2: return `${num}nd`;
+                case 3: return `${num}rd`;
+                default: return `${num}th`;
+            }
+        }
+function getDayKey(d) {
+    const date = d instanceof Date ? d : new Date(d);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+        /**
+         * Computes countdown, elapsed duration, next occurrence, and type-specific milestones.
+         */
+        function calculateAnniversaryMetrics(item) {
+            const now = new Date();
+            const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            const origDate = parseLocalDate(item.date);
+            const eventType = item.type === 'birthday' ? 'birthday' : 'anniversary';
+
+            const origYear = origDate.getFullYear();
+            const origMonth = origDate.getMonth();
+            const origDay = origDate.getDate();
+
+            // Helper to build occurrence date in a given target year (handles Feb 29 on non-leap years)
+            const getOccurrenceInYear = (targetYear) => {
+                const candidate = new Date(targetYear, origMonth, origDay, 0, 0, 0, 0);
+                if (origMonth === 1 && origDay === 29 && candidate.getMonth() !== 1) {
+                    return new Date(targetYear, 1, 28, 0, 0, 0, 0);
+                }
+                return candidate;
+            };
+
+            let nextOccurrence = getOccurrenceInYear(todayMidnight.getFullYear());
+
+            if (nextOccurrence < todayMidnight) {
+                nextOccurrence = getOccurrenceInYear(todayMidnight.getFullYear() + 1);
+            }
+
+            if (origDate > todayMidnight) {
+                nextOccurrence = origDate;
+            }
+
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const daysRemaining = Math.round((nextOccurrence - todayMidnight) / msPerDay);
+            const isToday = daysRemaining === 0;
+
+            // Upcoming year / age number
+            const upcomingMilestoneYear = Math.max(0, nextOccurrence.getFullYear() - origYear);
+
+            // Calculate exact elapsed years & months as of today
+            let elapsedYears = todayMidnight.getFullYear() - origYear;
+            let elapsedMonths = todayMidnight.getMonth() - origMonth;
+            if (todayMidnight.getDate() < origDay) {
+                elapsedMonths--;
+            }
+            if (elapsedMonths < 0) {
+                elapsedYears--;
+                elapsedMonths += 12;
+            }
+
+            let elapsedLabel = '';
+            if (origDate > todayMidnight) {
+                elapsedLabel = 'Upcoming event';
+            } else if (eventType === 'birthday') {
+                if (elapsedYears <= 0) {
+                    elapsedLabel = `${Math.max(0, elapsedMonths)} ${elapsedMonths === 1 ? 'Month' : 'Months'} old`;
+                } else {
+                    elapsedLabel = `${elapsedYears} ${elapsedYears === 1 ? 'Year' : 'Years'} old`;
+                }
+            } else {
+                if (elapsedYears <= 0 && elapsedMonths <= 0) {
+                    elapsedLabel = 'Less than 1 month';
+                } else if (elapsedYears <= 0) {
+                    elapsedLabel = `${elapsedMonths} ${elapsedMonths === 1 ? 'Month' : 'Months'}`;
+                } else if (elapsedMonths === 0) {
+                    elapsedLabel = `${elapsedYears} ${elapsedYears === 1 ? 'Year' : 'Years'}`;
+                } else {
+                    elapsedLabel = `${elapsedYears} ${elapsedYears === 1 ? 'Year' : 'Years'}, ${elapsedMonths} ${elapsedMonths === 1 ? 'Month' : 'Months'}`;
+                }
+            }
+
+            const giftTheme = getGiftThemeForYear(upcomingMilestoneYear);
+            const zodiac = getZodiacSign(origMonth, origDay);
+            const birthstone = BIRTHSTONES[origMonth] || 'Garnet';
+            const isMajorBirthday = eventType === 'birthday' && MAJOR_BIRTHDAY_MILESTONES.has(upcomingMilestoneYear);
+
+            return {
+                ...item,
+                type: eventType,
+                origDate,
+                nextOccurrence,
+                daysRemaining,
+                isToday,
+                upcomingMilestoneYear,
+                currentAge: Math.max(0, elapsedYears),
+                elapsedLabel,
+                giftTheme,
+                zodiac,
+                birthstone,
+                isMajorBirthday
+            };
+        }
+
+
+        function refreshCardDayBadges() {
+    const badges = document.querySelectorAll('[data-days-badge]');
+    if (badges.length === 0) return;
+
+    badges.forEach(el => {
+        const id = Number(el.dataset.daysBadge);
+        const item = allAnniversaries.find(a => Number(a.id) === id);
+        if (!item) return;
+
+        const fresh = calculateAnniversaryMetrics(item);
+        const isBday = item.type === 'birthday';
+
+        let text;
+        if (fresh.isToday) text = isBday ? '🎂 Today!' : '🎉 Today!';
+        else if (fresh.daysRemaining === 1) text = 'Tomorrow';
+        else text = `In ${fresh.daysRemaining} days`;
+
+        if (el.textContent.trim() !== text) el.textContent = text;
+    });
+}
+        /**
+         * ============================================================================
+         * 3. APPLICATION STATE & SAMPLE DATA
+         * ============================================================================
+         */
+        const db = new AnniversaryDB();
+        let allAnniversaries = [];
+        let activeType = 'all'; // 'all' | 'anniversary' | 'birthday'
+        let activeCategory = 'All';
+        let searchQuery = '';
+        let countdownInterval = null;
+        let lastRenderDayKey = '';
+
+        /**
+         * Generates dynamic sample anniversaries & birthdays relative to today.
+         */
+        function getDefaultSampleAnniversaries() {
+            const now = new Date();
+
+            const makeRelativeDate = (daysAhead, yearsAgo) => {
+                const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead);
+                const orig = new Date(target.getFullYear() - yearsAgo, target.getMonth(), target.getDate());
+                const yyyy = orig.getFullYear();
+                const mm = String(orig.getMonth() + 1).padStart(2, '0');
+                const dd = String(orig.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            };
+
+            return [
+                {
+                    type: 'birthday',
+                    title: 'Maya Lin',
+                    date: makeRelativeDate(9, 29), // Turning 30 in 9 days!
+                    category: 'Best Friend',
+                    color: 'amber',
+                    notes: 'Big 30th milestone! Loves pour-over coffee gear, botanical prints, and Italian dinner spots.'
+                },
+                {
+                    type: 'anniversary',
+                    title: 'Wedding Anniversary',
+                    date: makeRelativeDate(22, 5), // 5th Wood Anniversary in 22 days
+                    category: 'Wedding',
+                    color: 'rose',
+                    notes: 'Ceremony at the botanical gardens followed by sunset dinner. Plan a weekend cabin getaway!'
+                },
+                {
+                    type: 'birthday',
+                    title: 'Dad (Arthur)',
+                    date: makeRelativeDate(47, 64), // Turning 65 in 47 days
+                    category: 'Family',
+                    color: 'sky',
+                    notes: 'Turning 65! Wishlist: classic vinyl jazz records, a warm wool scarf, and family brunch.'
+                },
+                {
+                    type: 'anniversary',
+                    title: 'Our First Date',
+                    date: makeRelativeDate(81, 8), // 8th Anniversary in 81 days
+                    category: 'Dating',
+                    color: 'violet',
+                    notes: 'Coffee at Cornerstone Roasters that turned into a four-hour walk along the waterfront.'
+                }
+            ];
+        }
+
+        /**
+         * Color style mappings for cards & badges
+         */
+        const COLOR_STYLES = {
+            rose: {
+                border: 'border-t-rose-500',
+                badgeBg: 'bg-rose-50 text-rose-700 border-rose-200/70',
+                pillBg: 'bg-rose-500 text-white',
+                softBg: 'bg-rose-50/60',
+                iconText: 'text-rose-600'
+            },
+            amber: {
+                border: 'border-t-amber-500',
+                badgeBg: 'bg-amber-50 text-amber-800 border-amber-200/70',
+                pillBg: 'bg-amber-500 text-white',
+                softBg: 'bg-amber-50/60',
+                iconText: 'text-amber-600'
+            },
+            emerald: {
+                border: 'border-t-emerald-500',
+                badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+                pillBg: 'bg-emerald-600 text-white',
+                softBg: 'bg-emerald-50/60',
+                iconText: 'text-emerald-600'
+            },
+            sky: {
+                border: 'border-t-sky-500',
+                badgeBg: 'bg-sky-50 text-sky-700 border-sky-200/70',
+                pillBg: 'bg-sky-600 text-white',
+                softBg: 'bg-sky-50/60',
+                iconText: 'text-sky-600'
+            },
+            violet: {
+                border: 'border-t-violet-500',
+                badgeBg: 'bg-violet-50 text-violet-700 border-violet-200/70',
+                pillBg: 'bg-violet-600 text-white',
+                softBg: 'bg-violet-50/60',
+                iconText: 'text-violet-600'
+            },
+            stone: {
+                border: 'border-t-stone-600',
+                badgeBg: 'bg-stone-100 text-stone-700 border-stone-200',
+                pillBg: 'bg-stone-700 text-white',
+                softBg: 'bg-stone-100/70',
+                iconText: 'text-stone-600'
+            }
+        };
+const WHATSAPP_TEMPLATES = {
+    birthday: "🎂 Happy Birthday, {name}! Wishing you a wonderful year ahead filled with joy, health, and happiness. Enjoy your special day! 🎉",
+    anniversary: "💍 Happy {ordinal} Anniversary, {name}! Wishing you both a lifetime of love and happiness. 💕"
+};
+        /**
+         * ============================================================================
+         * 4. UI RENDERING & LIVE COUNTDOWN
+         * ============================================================================
+         */
+        document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' &&
+        lastRenderDayKey &&
+        getDayKey(new Date()) !== lastRenderDayKey) {
+        renderDashboard();
+    }
+});
+
+function renderMessageTemplate(type, item) {
+    const key = type === 'birthday' ? 'birthday' : 'anniversary';
+    const template = WHATSAPP_TEMPLATES[key];
+    const next = calculateAnniversaryMetrics(item);
+    const n = next.upcomingMilestoneYear || 0;
+
+    const map = {
+        name: item.title,
+        age: n,
+        years: n,
+        ordinal: n > 0 ? getOrdinal(n) : '',
+        date: next.nextOccurrence.toLocaleDateString(undefined, {
+            year: 'numeric', month: 'long', day: 'numeric'
+        }),
+        zodiac: next.zodiac.name,
+        birthstone: next.birthstone,
+        gift: next.giftTheme.traditional,
+        modernGift: next.giftTheme.modern
+    };
+
+    return template.replace(/\{(\w+)\}/g, (m, k) => (k in map ? String(map[k]) : m));
+}
+
+function buildWhatsAppUrl(phone, message) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    const text = encodeURIComponent(message || '');
+    return digits
+        ? `https://wa.me/${digits}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+}
+        function formatDisplayDate(dateObj) {
+            return dateObj.toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        /**
+         * Updates the Hero Banner and starts the 1-second live ticking timer.
+         */
+        function updateHeroBanner(sortedItems) {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+
+            const heroTitle = document.getElementById('hero-title');
+            const heroSubtitle = document.getElementById('hero-subtitle');
+            const heroBadge = document.getElementById('hero-badge');
+            const heroGiftPill = document.getElementById('hero-gift-pill');
+            const heroGiftText = document.getElementById('hero-gift-text');
+            const cdWrapper = document.getElementById('hero-countdown-wrapper');
+
+            if (!sortedItems || sortedItems.length === 0) {
+                heroBadge.textContent = 'Welcome to Pulse Anniversary Tracker!';
+                heroTitle.textContent = 'Every birthday & milestone deserves to be celebrated.';
+                heroSubtitle.textContent = 'Add your first anniversary or birthday to start a live countdown.';
+                heroGiftPill.classList.add('hidden');
+                cdWrapper.classList.add('opacity-40');
+                ['cd-days', 'cd-hours', 'cd-minutes', 'cd-seconds'].forEach(id => {
+                    document.getElementById(id).textContent = '00';
+                });
+                return;
+            }
+
+            cdWrapper.classList.remove('opacity-40');
+            const nextItem = sortedItems[0];
+            const isBirthday = nextItem.type === 'birthday';
+
+            let milestoneText = '';
+            if (isBirthday) {
+                milestoneText = nextItem.upcomingMilestoneYear > 0
+                    ? `Turning ${nextItem.upcomingMilestoneYear}${nextItem.isMajorBirthday ? ' ✨ Milestone' : ''}`
+                    : 'Celebrating Birth';
+            } else {
+                milestoneText = nextItem.upcomingMilestoneYear > 0
+                    ? `Celebrating ${getOrdinal(nextItem.upcomingMilestoneYear)} Anniversary`
+                    : 'Inaugural Celebration';
+            }
+
+            if (nextItem.isToday) {
+                heroBadge.textContent = isBirthday ? '🎂 Birthday Today!' : '🎉 Anniversary Today!';
+            } else {
+                heroBadge.textContent = isBirthday ? 'Next Upcoming Birthday' : 'Next Upcoming Anniversary';
+            }
+
+            heroTitle.textContent = nextItem.title;
+            heroSubtitle.innerHTML = `
+                <span class="font-semibold text-amber-200">${milestoneText}</span>
+                <span class="opacity-50">•</span>
+                <span>${formatDisplayDate(nextItem.nextOccurrence)}</span>
+            `;
+
+            if (isBirthday) {
+                heroGiftPill.classList.remove('hidden');
+                heroGiftText.textContent = `${nextItem.zodiac.symbol} ${nextItem.zodiac.name} • Birthstone: ${nextItem.birthstone}`;
+            } else if (nextItem.upcomingMilestoneYear > 0) {
+                heroGiftPill.classList.remove('hidden');
+                heroGiftText.textContent = `Year ${nextItem.upcomingMilestoneYear} Gift Theme: ${nextItem.giftTheme.traditional} (Traditional) • ${nextItem.giftTheme.modern} (Modern)`;
+            } else {
+                heroGiftPill.classList.add('hidden');
+            }
+
+            // Live tick function
+            const tick = () => {
+                const now = new Date();
+
+                 // Day rolled over while the page was open → recompute everything
+    if (lastRenderDayKey && getDayKey(now) !== lastRenderDayKey) {
+        renderDashboard();
+        return;
+    }
+                const target = nextItem.nextOccurrence;
+
+                if (nextItem.isToday) {
+                    document.getElementById('cd-days').textContent = '00';
+                    document.getElementById('cd-hours').textContent = '00';
+                    document.getElementById('cd-minutes').textContent = '00';
+                    document.getElementById('cd-seconds').textContent = '00';
+                    return;
+                }
+
+                const diffMs = Math.max(0, target.getTime() - now.getTime());
+                const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+                const seconds = Math.floor((diffMs / 1000) % 60);
+
+                document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+                document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+
+                  refreshCardDayBadges();
+            };
+
+            tick();
+            countdownInterval = setInterval(tick, 1000);
+        }
+
+        /**
+         * Updates the 3 summary metric cards and event type tab counters.
+         */
+        function updateSummaryStats(sortedItems) {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            document.getElementById('stat-total').textContent = sortedItems.length;
+
+            // Update live counts on All / Anniversaries / Birthdays tabs
+            const annivCount = sortedItems.filter(i => i.type === 'anniversary').length;
+            const bdayCount = sortedItems.filter(i => i.type === 'birthday').length;
+            document.getElementById('count-type-all').textContent = sortedItems.length;
+            document.getElementById('count-type-anniversary').textContent = annivCount;
+            document.getElementById('count-type-birthday').textContent = bdayCount;
+
+            const upcomingThisMonth = sortedItems.filter(item =>
+                item.nextOccurrence.getMonth() === currentMonth &&
+                item.nextOccurrence.getFullYear() === currentYear
+            ).length;
+            document.getElementById('stat-month').textContent = upcomingThisMonth;
+
+            const nextMilestoneEl = document.getElementById('stat-next-milestone');
+            if (sortedItems.length > 0) {
+                const top = sortedItems[0];
+                let badgeLabel = '';
+                if (top.type === 'birthday') {
+                    badgeLabel = top.upcomingMilestoneYear > 0 ? `Turning ${top.upcomingMilestoneYear}` : 'New';
+                } else {
+                    badgeLabel = top.upcomingMilestoneYear > 0 ? `${getOrdinal(top.upcomingMilestoneYear)} yr` : 'New';
+                }
+                nextMilestoneEl.textContent = `${top.title} (${badgeLabel})`;
+            } else {
+                nextMilestoneEl.textContent = '—';
+            }
+        }
+
+        /**
+         * Renders dynamic category filter pills matching the currently selected event type.
+         */
+        function renderCategoryPills() {
+            const container = document.getElementById('category-filters');
+            let categories = ['All'];
+
+            if (activeType === 'anniversary') {
+                categories = ['All', ...CATEGORY_OPTIONS.anniversary];
+            } else if (activeType === 'birthday') {
+                categories = ['All', ...CATEGORY_OPTIONS.birthday];
+            } else {
+                // Combine unique categories across both types
+                const merged = new Set([...CATEGORY_OPTIONS.anniversary, ...CATEGORY_OPTIONS.birthday]);
+                categories = ['All', ...merged];
+            }
+
+            if (!categories.includes(activeCategory)) {
+                activeCategory = 'All';
+            }
+
+            container.innerHTML = categories.map(cat => {
+                const isActive = cat === activeCategory;
+                const cls = isActive
+                    ? 'filter-pill active px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all bg-stone-900 text-white shrink-0'
+                    : 'filter-pill px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all text-stone-600 hover:bg-stone-100 shrink-0';
+                return `<button data-category="${escapeHTML(cat)}" class="${cls}">${escapeHTML(cat)}</button>`;
+            }).join('');
+
+            container.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.dataset.category;
+                    renderCategoryPills();
+                    renderDashboard();
+                });
+            });
+        }
+
+        /**
+         * Renders the filtered and sorted anniversary & birthday cards into the grid.
+         */
+        function renderDashboard() {
+             lastRenderDayKey = getDayKey(new Date());
+            const enriched = allAnniversaries
+                .map(calculateAnniversaryMetrics)
+                .sort((a, b) => a.daysRemaining - b.daysRemaining);
+
+            // Always drive Hero & Stats from the full dataset
+            updateHeroBanner(enriched);
+            updateSummaryStats(enriched);
+
+            // Apply type, category & search filters for the grid
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = enriched.filter(item => {
+                const matchesType = activeType === 'all' || item.type === activeType;
+                const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+                const matchesQuery = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    (item.notes && item.notes.toLowerCase().includes(q)) ||
+                    item.category.toLowerCase().includes(q) ||
+                    (item.type === 'birthday' && (
+                        item.zodiac.name.toLowerCase().includes(q) ||
+                        item.birthstone.toLowerCase().includes(q)
+                    )) ||
+                    (item.type === 'anniversary' && (
+                        item.giftTheme.traditional.toLowerCase().includes(q) ||
+                        item.giftTheme.modern.toLowerCase().includes(q)
+                    ));
+                return matchesType && matchesCategory && matchesQuery;
+            });
+
+            const grid = document.getElementById('anniversaries-grid');
+            const emptyState = document.getElementById('empty-state');
+            const emptyDesc = document.getElementById('empty-state-desc');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (allAnniversaries.length > 0) {
+                    emptyDesc.textContent = 'No events match your current view, category filter, or search.';
+                } else {
+                    emptyDesc.textContent = 'Start tracking your cherished anniversaries, birthdays, and milestones.';
+                }
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const theme = COLOR_STYLES[item.color] || COLOR_STYLES.rose;
+                const isBirthday = item.type === 'birthday';
+
+                // Days remaining badge text
+                let daysBadgeText = '';
+                let daysBadgeExtra = '';
+                if (item.isToday) {
+                    daysBadgeText = isBirthday ? '🎂 Today!' : '🎉 Today!';
+                    daysBadgeExtra = 'animate-pulse bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-sm';
+                } else if (item.daysRemaining === 1) {
+                    daysBadgeText = 'Tomorrow';
+                    daysBadgeExtra = theme.pillBg;
+                } else {
+                    daysBadgeText = `In ${item.daysRemaining} days`;
+                    daysBadgeExtra = theme.pillBg;
+                }
+
+                // Type badge & milestone details differ cleanly between Birthday & Anniversary
+                const typePillHTML = isBirthday
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100/80 text-amber-800 border border-amber-200/80">
+                           <i data-lucide="cake" class="w-3 h-3 text-amber-600"></i> Birthday
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100/80 text-rose-800 border border-rose-200/80">
+                           <i data-lucide="heart" class="w-3 h-3 text-rose-600"></i> Anniversary
+                       </span>`;
+
+                const dateSubtitle = isBirthday
+                    ? `Born ${formatDisplayDate(item.origDate)}`
+                    : `Since ${formatDisplayDate(item.origDate)}`;
+
+                const row1Label = isBirthday ? 'Current Age' : 'Time Elapsed';
+
+                let milestoneSub = '';
+                if (isBirthday) {
+                    milestoneSub = item.upcomingMilestoneYear > 0
+                        ? `Turning ${item.upcomingMilestoneYear}${item.isMajorBirthday ? ' ✨' : ''}`
+                        : 'Newborn Milestone';
+                } else {
+                    milestoneSub = item.upcomingMilestoneYear > 0
+                        ? `Turning ${getOrdinal(item.upcomingMilestoneYear)} Anniversary`
+                        : 'First Milestone';
+                }
+
+                const bottomDetailHTML = isBirthday
+                    ? `<div class="pt-2 border-t border-stone-200/60 flex items-center justify-between gap-2 text-xs">
+                           <span class="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                               <span class="text-sm leading-none">${item.zodiac.symbol}</span>
+                               <span>${escapeHTML(item.zodiac.name)}</span>
+                           </span>
+                           <span class="inline-flex items-center gap-1 text-stone-600">
+                               <i data-lucide="gem" class="w-3.5 h-3.5 ${theme.iconText}"></i>
+                               <span>${escapeHTML(item.birthstone)}</span>
+                           </span>
+                       </div>`
+                    : `<div class="pt-2 border-t border-stone-200/60 flex items-start gap-2 text-xs">
+                           <i data-lucide="gift" class="w-3.5 h-3.5 ${theme.iconText} shrink-0 mt-0.5"></i>
+                           <div class="text-stone-700 leading-snug">
+                               <span class="font-semibold">Gift Ideas:</span>
+                               <span>${escapeHTML(item.giftTheme.traditional)}</span>
+                               <span class="text-stone-400 mx-1">•</span>
+                               <span class="text-stone-600">${escapeHTML(item.giftTheme.modern)} (Modern)</span>
+                           </div>
+                       </div>`;
+
+                return `
+                <article class="group bg-white rounded-2xl border border-stone-200/90 border-t-4 ${theme.border} shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden">
+                    <div class="p-5 sm:p-6 space-y-4">
+                        <!-- Top Row: Event Type + Category Badge & Days Remaining -->
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${typePillHTML}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${theme.badgeBg}">
+                                    ${escapeHTML(item.category)}
+                                </span>
+                            </div>
+                           <span data-days-badge="${item.id}" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-tight ${daysBadgeExtra}">
+    ${daysBadgeText}
+</span>
+                        </div>
+
+                        <!-- Title & Original Date -->
+                        <div>
+                            <h3 class="font-serif text-xl font-bold text-stone-900 group-hover:text-rose-700 transition-colors line-clamp-1" title="${escapeHTML(item.title)}">
+                                ${escapeHTML(item.title)}
+                            </h3>
+                            <p class="text-xs text-stone-500 mt-1 flex items-center gap-1.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-stone-400"></i>
+                                <span>${dateSubtitle}</span>
+                            </p>
+                        </div>
+
+                        <!-- Elapsed / Age & Upcoming Milestone Box -->
+                        <div class="rounded-xl ${theme.softBg} p-3.5 space-y-2 border border-stone-100">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-stone-500 font-medium">${row1Label}</span>
+                                <span class="font-semibold text-stone-800">${escapeHTML(item.elapsedLabel)}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-stone-500 font-medium">Upcoming</span>
+                                <span class="font-semibold ${theme.iconText}">${milestoneSub}</span>
+                            </div>
+                            ${bottomDetailHTML}
+                        </div>
+
+                        <!-- Optional Notes / Wishlist -->
+                        ${item.notes ? `
+                            <p class="text-sm text-stone-600 leading-relaxed line-clamp-3">
+                                "${escapeHTML(item.notes)}"
+                            </p>
+                        ` : ''}
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="px-5 py-3 bg-stone-50/80 border-t border-stone-100 flex items-center justify-between">
+                        <span class="text-[11px] text-stone-400 font-medium">
+                            Next: ${item.nextOccurrence.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openWhatsAppComposer(${item.id})" title="Send WhatsApp message" class="p-2 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-all">
+                               <i data-lucide="message-circle" class="w-4 h-4"></i>
+                             </button>
+                            <button onclick="openEditModal(${item.id})" title="Edit Event" class="p-2 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-white border border-transparent hover:border-stone-200 transition-all">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="handleDeleteAnniversary(${item.id})" title="Delete Event" class="p-2 rounded-lg text-stone-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /**
+         * ============================================================================
+         * 5. MODAL, CONFIRMATION DIALOG & TOAST HELPERS
+         * ============================================================================
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const isError = type === 'error';
+            const bgClass = isError ? 'bg-rose-900 text-white border-rose-700' : 'bg-stone-900 text-white border-stone-700';
+            const iconName = isError ? 'alert-circle' : 'check-circle-2';
+            const iconColor = isError ? 'text-rose-300' : 'text-emerald-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border ${bgClass} text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                <span class="flex-grow">${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        /**
+         * Custom promise-based confirmation dialog (avoids window.confirm).
+         */
+        function showConfirmDialog({ title, message, confirmText = 'Confirm', isDanger = true }) {
+            return new Promise((resolve) => {
+                const backdrop = document.getElementById('confirm-backdrop');
+                const titleEl = document.getElementById('confirm-title');
+                const msgEl = document.getElementById('confirm-message');
+                const okBtn = document.getElementById('btn-confirm-ok');
+                const cancelBtn = document.getElementById('btn-confirm-cancel');
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                okBtn.textContent = confirmText;
+
+                if (isDanger) {
+                    okBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors';
+                } else {
+                    okBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-stone-900 hover:bg-stone-800 text-white shadow-sm transition-colors';
+                }
+
+                backdrop.classList.remove('hidden');
+
+                const cleanup = (result) => {
+                    backdrop.classList.add('hidden');
+                    okBtn.removeEventListener('click', onOk);
+                    cancelBtn.removeEventListener('click', onCancel);
+                    resolve(result);
+                };
+
+                const onOk = () => cleanup(true);
+                const onCancel = () => cleanup(false);
+
+                okBtn.addEventListener('click', onOk);
+                cancelBtn.addEventListener('click', onCancel);
+            });
+        }
+
+
+        let waTargetId = null;
+
+window.openWhatsAppComposer = function(id) {
+    const item = allAnniversaries.find(a => Number(a.id) === Number(id));
+    if (!item) return;
+
+    waTargetId = Number(item.id);
+    const type = item.type === 'birthday' ? 'birthday' : 'anniversary';
+
+    document.getElementById('wa-recipient').textContent =
+        `${item.title} • ${type === 'birthday' ? 'Birthday' : 'Anniversary'}`;
+    document.getElementById('wa-phone').value = item.phone || '';
+    document.getElementById('wa-message').value = renderMessageTemplate(type, item);
+
+    const backdrop = document.getElementById('wa-backdrop');
+    backdrop.classList.remove('hidden');
+    backdrop.style.display = 'flex';
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+    }
+};
+
+function closeWhatsAppComposer() {
+    const backdrop = document.getElementById('wa-backdrop');
+    if (!backdrop) return;
+    backdrop.classList.add('hidden');
+    backdrop.style.display = 'none';
+    waTargetId = null;
+}
+
+function sendViaWhatsApp() {
+    const phone = document.getElementById('wa-phone').value.trim();
+    const message = document.getElementById('wa-message').value.trim();
+    const url = buildWhatsAppUrl(phone, message);
+    const targetId = waTargetId;
+    const cleanedPhone = phone.replace(/\D/g, '');
+
+    // Open first so popup blockers see a direct user action
+    window.open(url, '_blank', 'noopener,noreferrer');
+    closeWhatsAppComposer();
+
+    // Persist the number in the background if it changed
+    if (targetId !== null) {
+        const item = allAnniversaries.find(a => Number(a.id) === Number(targetId));
+        if (item && cleanedPhone !== (item.phone || '')) {
+            (async () => {
+                try {
+                    await db.save({ ...item, phone: cleanedPhone });
+                    await reloadFromDB();
+                } catch (e) { /* sending already worked; ignore */ }
+            })();
+        }
+    }
+}
+
+async function copyWhatsAppMessage() {
+    const message = document.getElementById('wa-message').value;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(message);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = message;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+        }
+        showToast('Message copied to clipboard.');
+    } catch (e) {
+        showToast('Could not copy message.', 'error');
+    }
+}
+        function setSelectedColor(color) {
+            document.getElementById('field-color').value = color;
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                const isSelected = btn.dataset.color === color;
+                if (isSelected) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-stone-800', 'scale-110');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-stone-800', 'scale-110');
+                }
+            });
+        }
+
+        /**
+         * Adapts modal labels, placeholders, and category dropdown when toggling
+         * between Anniversary and Birthday.
+         */
+        function setModalEventType(type, preferredCategory = null) {
+            const eventType = type === 'birthday' ? 'birthday' : 'anniversary';
+            document.getElementById('field-type').value = eventType;
+
+            // Update switcher button styles
+            const annivBtn = document.getElementById('btn-type-anniversary');
+            const bdayBtn = document.getElementById('btn-type-birthday');
+
+            if (eventType === 'anniversary') {
+                annivBtn.className = 'event-type-btn py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-white text-rose-700 shadow-sm';
+                bdayBtn.className = 'event-type-btn py-2.5 px-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all text-stone-600 hover:text-stone-900';
+            } else {
+                bdayBtn.className = 'event-type-btn py-2.5 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-white text-amber-700 shadow-sm';
+                annivBtn.className = 'event-type-btn py-2.5 px-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all text-stone-600 hover:text-stone-900';
+            }
+
+            // Update form labels & placeholders
+            const labelTitle = document.getElementById('label-title');
+            const inputTitle = document.getElementById('field-title');
+            const labelDate = document.getElementById('label-date');
+            const labelNotes = document.getElementById('label-notes');
+            const inputNotes = document.getElementById('field-notes');
+            const selectCategory = document.getElementById('field-category');
+
+            if (eventType === 'birthday') {
+                labelTitle.innerHTML = `Person's Name <span class="text-rose-500">*</span>`;
+                inputTitle.placeholder = 'e.g., Maya Lin, Dad, Best Friend Alex';
+                labelDate.innerHTML = `Birth Date <span class="text-rose-500">*</span>`;
+                labelNotes.innerHTML = `Gift Ideas / Wishlist <span class="text-stone-400 font-normal">(Optional)</span>`;
+                inputNotes.placeholder = 'Favorite things, sizes, gift wishlist, or party plans...';
+            } else {
+                labelTitle.innerHTML = `Couple / Milestone Title <span class="text-rose-500">*</span>`;
+                inputTitle.placeholder = 'e.g., Wedding Anniversary, First Date, Workaversary';
+                labelDate.innerHTML = `Anniversary Date <span class="text-rose-500">*</span>`;
+                labelNotes.innerHTML = `Notes &amp; Memories <span class="text-stone-400 font-normal">(Optional)</span>`;
+                inputNotes.placeholder = 'Where did it happen? Gift ideas or special details to remember...';
+            }
+
+            // Populate category dropdown
+            const options = CATEGORY_OPTIONS[eventType];
+            selectCategory.innerHTML = options
+                .map(opt => `<option value="${escapeHTML(opt)}">${escapeHTML(opt)}</option>`)
+                .join('');
+
+            if (preferredCategory && options.includes(preferredCategory)) {
+                selectCategory.value = preferredCategory;
+            }
+        }
+
+        function openAddModal() {
+            const defaultType = activeType === 'birthday' ? 'birthday' : 'anniversary';
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            if (!modalBackdrop) return;
+
+            document.getElementById('modal-title').textContent = 'Add Celebration';
+            document.getElementById('btn-save-text').textContent = 'Save Celebration';
+            document.getElementById('field-id').value = '';
+            document.getElementById('field-title').value = '';
+            document.getElementById('field-date').value = '';
+            document.getElementById('field-notes').value = '';
+            document.getElementById('field-phone').value = '';
+
+
+
+
+            setModalEventType(defaultType);
+            setSelectedColor(defaultType === 'birthday' ? 'amber' : 'rose');
+
+            document.getElementById('error-title').classList.add('hidden');
+            document.getElementById('error-date').classList.add('hidden');
+
+            modalBackdrop.classList.remove('hidden');
+            modalBackdrop.style.display = 'flex';
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+            setTimeout(() => {
+                const titleInput = document.getElementById('field-title');
+                if (titleInput) titleInput.focus();
+            }, 30);
+        }
+
+        window.openEditModal = function(id) {
+            const item = allAnniversaries.find(a => a.id === Number(id));
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            if (!item || !modalBackdrop) return;
+
+            const itemType = item.type === 'birthday' ? 'birthday' : 'anniversary';
+            document.getElementById('modal-title').textContent = itemType === 'birthday' ? 'Edit Birthday' : 'Edit Anniversary';
+            document.getElementById('btn-save-text').textContent = 'Update Celebration';
+            document.getElementById('field-id').value = item.id;
+            document.getElementById('field-title').value = item.title;
+            document.getElementById('field-date').value = item.date;
+            document.getElementById('field-notes').value = item.notes || '';
+            document.getElementById('field-phone').value = item.phone || '';
+            setModalEventType(itemType, item.category);
+            setSelectedColor(item.color || (itemType === 'birthday' ? 'amber' : 'rose'));
+
+            document.getElementById('error-title').classList.add('hidden');
+            document.getElementById('error-date').classList.add('hidden');
+
+            modalBackdrop.classList.remove('hidden');
+            modalBackdrop.style.display = 'flex';
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+            setTimeout(() => {
+                const titleInput = document.getElementById('field-title');
+                if (titleInput) titleInput.focus();
+            }, 30);
+        };
+
+        function closeModal() {
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            if (!modalBackdrop) return;
+            modalBackdrop.classList.add('hidden');
+            modalBackdrop.style.display = 'none';
+        }
+
+        // window.openEditModal = function(id) {
+        //     const item = allAnniversaries.find(a => a.id === Number(id));
+        //     if (!item) return;
+
+        //     const itemType = item.type === 'birthday' ? 'birthday' : 'anniversary';
+        //     document.getElementById('modal-title').textContent = itemType === 'birthday' ? 'Edit Birthday' : 'Edit Anniversary';
+        //     document.getElementById('btn-save-text').textContent = 'Update Celebration';
+        //     document.getElementById('field-id').value = item.id;
+        //     document.getElementById('field-title').value = item.title;
+        //     document.getElementById('field-date').value = item.date;
+        //     document.getElementById('field-notes').value = item.notes || '';
+
+        //     setModalEventType(itemType, item.category);
+        //     setSelectedColor(item.color || (itemType === 'birthday' ? 'amber' : 'rose'));
+
+        //     document.getElementById('error-title').classList.add('hidden');
+        //     document.getElementById('error-date').classList.add('hidden');
+
+        //     document.getElementById('modal-backdrop').classList.remove('hidden');
+        //     document.getElementById('field-title').focus();
+        // };
+
+        // function closeModal() {
+        //     document.getElementById('modal-backdrop').classList.add('hidden');
+        // }
+
+        /**
+         * ============================================================================
+         * 6. CRUD HANDLERS, BACKUP EXPORT/IMPORT & INITIALIZATION
+         * ============================================================================
+         */
+        async function reloadFromDB() {
+            allAnniversaries = await db.getAll();
+            updateStorageStatusBadge();
+            renderDashboard();
+        }
+
+        function updateStorageStatusBadge() {
+            const statusEl = document.getElementById('db-status');
+            if (!statusEl) return;
+
+            if (db.useFallback) {
+                statusEl.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span class="text-amber-700 font-medium">${escapeHTML(db.fallbackModeLabel)}</span>
+                `;
+            } else {
+                statusEl.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>${escapeHTML(db.fallbackModeLabel)}</span>
+                `;
+            }
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const rawId = document.getElementById('field-id').value.trim();
+            const editingId = rawId !== '' && Number.isFinite(Number(rawId)) && Number(rawId) > 0
+                ? Number(rawId)
+                : null;
+            const typeVal = document.getElementById('field-type').value === 'birthday' ? 'birthday' : 'anniversary';
+            const titleVal = document.getElementById('field-title').value.trim();
+            const dateVal = document.getElementById('field-date').value.trim();
+            const categoryVal = document.getElementById('field-category').value || 'Other';
+            const colorVal = document.getElementById('field-color').value || (typeVal === 'birthday' ? 'amber' : 'rose');
+            const notesVal = document.getElementById('field-notes').value.trim();
+            const phoneVal = document.getElementById('field-phone').value.trim().replace(/\D/g, '');
+            // Validation
+            let isValid = true;
+            if (!titleVal) {
+                document.getElementById('error-title').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('error-title').classList.add('hidden');
+            }
+
+            if (!dateVal || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+                document.getElementById('error-date').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('error-date').classList.add('hidden');
+            }
+
+            if (!isValid) return;
+
+            const labelWord = typeVal === 'birthday' ? 'Birthday' : 'Anniversary';
+
+            const payload = {
+                type: typeVal,
+                title: titleVal,
+                date: dateVal,
+                category: categoryVal,
+                color: colorVal,
+                phone: phoneVal,
+                notes: notesVal
+            };
+
+            try {
+                if (editingId !== null) {
+                    const existingRecord = allAnniversaries.find(a => Number(a.id) === editingId);
+                    payload.id = editingId;
+                    if (existingRecord?.createdAt) {
+                        payload.createdAt = existingRecord.createdAt;
+                    }
+                    await db.save(payload);
+                    showToast(`${labelWord} updated successfully!`);
+                } else {
+                    await db.save(payload);
+                    showToast(`New ${labelWord.toLowerCase()} added!`);
+                }
+
+                closeModal();
+                await reloadFromDB();
+            } catch (err) {
+                console.error('Save error:', err?.message || err);
+                // If IndexedDB throws a runtime error (e.g. DataError/InvalidStateError), seamlessly retry via local fallback
+                try {
+                    db.enableFallback(err?.message || 'Runtime save error');
+                    if (editingId !== null) {
+                        payload.id = editingId;
+                        await db.save(payload);
+                        showToast(`${labelWord} updated (Local Fallback)!`);
+                    } else {
+                        delete payload.id;
+                        await db.save(payload);
+                        showToast(`New ${labelWord.toLowerCase()} saved (Local Fallback)!`);
+                    }
+                    closeModal();
+                    await reloadFromDB();
+                } catch (fallbackErr) {
+                    console.error('Fallback save error:', fallbackErr?.message || fallbackErr);
+                    showToast(`Failed to save: ${err?.message || 'Storage error'}`, 'error');
+                }
+            }
+        }
+
+        window.handleDeleteAnniversary = async function(id) {
+            const item = allAnniversaries.find(a => a.id === Number(id));
+            if (!item) return;
+
+            const labelWord = item.type === 'birthday' ? 'Birthday' : 'Anniversary';
+            const confirmed = await showConfirmDialog({
+                title: `Delete ${labelWord}?`,
+                message: `Are you sure you want to remove "${item.title}"? This action cannot be undone.`,
+                confirmText: 'Delete',
+                isDanger: true
+            });
+
+            if (!confirmed) return;
+
+            try {
+                await db.delete(id);
+                await reloadFromDB();
+                showToast(`${labelWord} deleted.`);
+            } catch (err) {
+                console.error(err);
+                showToast('Error deleting record.', 'error');
+            }
+        };
+
+        async function handleResetSamples() {
+            const confirmed = await showConfirmDialog({
+                title: 'Reset to Sample Data?',
+                message: 'This will replace all current events in IndexedDB with the 4 sample anniversaries & birthdays.',
+                confirmText: 'Reset Samples',
+                isDanger: true
+            });
+
+            if (!confirmed) return;
+
+            try {
+                await db.clearAll();
+                await db.bulkAdd(getDefaultSampleAnniversaries());
+                activeType = 'all';
+                activeCategory = 'All';
+                searchQuery = '';
+                document.getElementById('input-search').value = '';
+                updateTypeTabUI();
+                renderCategoryPills();
+                await reloadFromDB();
+                showToast('Sample anniversaries & birthdays restored!');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to reset samples.', 'error');
+            }
+        }
+
+        function handleExportJSON() {
+            if (allAnniversaries.length === 0) {
+                showToast('No events to export.', 'error');
+                return;
+            }
+
+            const payload = {
+                app: 'Keepsake Anniversary & Birthday Tracker',
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                count: allAnniversaries.length,
+                anniversaries: allAnniversaries.map(({ type, title, date, category, color, notes }) => ({
+                    type: type === 'birthday' ? 'birthday' : 'anniversary',
+                    title,
+                    date,
+                    category,
+                    color,
+                    phone: phone || '',
+                    notes
+                }))
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `keepsake-celebrations-${dateStamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            showToast(`Exported ${allAnniversaries.length} events to JSON.`);
+        }
+
+        async function handleImportJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+
+                // Support wrapped format { anniversaries: [...] } or direct array [...]
+                const list = Array.isArray(parsed) ? parsed : parsed.anniversaries;
+
+                if (!Array.isArray(list) || list.length === 0) {
+                    throw new Error('Invalid JSON structure or empty list.');
+                }
+
+                const validRecords = list.filter(item =>
+                    item && typeof item.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+                ).map(item => ({
+                    type: item.type === 'birthday' ? 'birthday' : 'anniversary',
+                    title: item.title.trim(),
+                    date: item.date,
+                    category: item.category || 'Other',
+                    color: COLOR_STYLES[item.color] ? item.color : (item.type === 'birthday' ? 'amber' : 'rose'),
+                    phone: typeof item.phone === 'string' ? item.phone.replace(/\D/g, '') : '',
+                    notes: typeof item.notes === 'string' ? item.notes.trim() : ''
+                }));
+
+                if (validRecords.length === 0) {
+                    throw new Error('No valid entries found in file.');
+                }
+
+                const importConfirmed = await showConfirmDialog({
+                    title: 'Import Backup',
+                    message: `Found ${validRecords.length} valid events. Would you like to append them to your existing list?`,
+                    confirmText: `Import ${validRecords.length} Items`,
+                    isDanger: false
+                });
+
+                if (importConfirmed) {
+                    await db.bulkAdd(validRecords);
+                    await reloadFromDB();
+                    showToast(`Successfully imported ${validRecords.length} events!`);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Invalid JSON backup file.', 'error');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function updateTypeTabUI() {
+            document.querySelectorAll('.type-tab').forEach(btn => {
+                const isActive = btn.dataset.type === activeType;
+                if (isActive) {
+                    btn.className = 'type-tab active px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-stone-900 shadow-sm flex items-center gap-2 shrink-0';
+                } else {
+                    btn.className = 'type-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stone-600 hover:text-stone-900 flex items-center gap-2 shrink-0';
+                }
+            });
+        }
+
+        /**
+         * Global delegated listeners so buttons and form submit work immediately,
+         * even before async DB initialization finishes or if Lucide replaces child SVG nodes.
+         */
+        let delegatedListenersAttached = false;
+        function setupDelegatedListeners() {
+            if (delegatedListenersAttached) return;
+            delegatedListenersAttached = true;
+
+            document.addEventListener('click', (e) => {
+                const target = e.target;
+                if (!target || typeof target.closest !== 'function') return;
+
+                if (target.closest('#btn-open-add') || target.closest('#btn-empty-add')) {
+                    e.preventDefault();
+                    openAddModal();
+                    return;
+                }
+
+                if (target.closest('#btn-close-modal') || target.closest('#btn-cancel-modal')) {
+                    e.preventDefault();
+                    closeModal();
+                    return;
+                }
+
+                if (target.id === 'modal-backdrop') {
+                    closeModal();
+                    return;
+                }
+
+                const eventTypeBtn = target.closest('.event-type-btn');
+                if (eventTypeBtn) {
+                    const chosenType = eventTypeBtn.dataset.eventType === 'birthday' ? 'birthday' : 'anniversary';
+                    setModalEventType(chosenType);
+                    if (!document.getElementById('field-id').value) {
+                        setSelectedColor(chosenType === 'birthday' ? 'amber' : 'rose');
+                    }
+                    return;
+                }
+
+                const swatchBtn = target.closest('.color-swatch');
+                if (swatchBtn && swatchBtn.dataset.color) {
+                    setSelectedColor(swatchBtn.dataset.color);
+                    return;
+                }
+
+                if (target.closest('#btn-wa-close') || target.closest('#btn-wa-cancel')) {
+    e.preventDefault();
+    closeWhatsAppComposer();
+    return;
+}
+
+if (target.id === 'wa-backdrop') {
+    closeWhatsAppComposer();
+    return;
+}
+
+if (target.closest('#btn-wa-send')) {
+    e.preventDefault();
+    sendViaWhatsApp();
+    return;
+}
+
+if (target.closest('#btn-wa-copy')) {
+    e.preventDefault();
+    copyWhatsAppMessage();
+    return;
+}
+            });
+
+            document.addEventListener('submit', (e) => {
+                if (e.target && e.target.id === 'anniversary-form') {
+                    handleFormSubmit(e);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape'){
+closeModal();
+  closeWhatsAppComposer();
+                } 
+            });
+        }
+
+        /**
+         * Bootstraps the application on DOMContentLoaded.
+         */
+        let appInitialized = false;
+        async function initApp() {
+            if (appInitialized) return;
+            appInitialized = true;
+
+            setupDelegatedListeners();
+
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (iconErr) {
+                console.warn('Lucide icon initialization warning:', iconErr);
+            }
+
+            renderCategoryPills();
+
+            // Event Type View Tabs (All Events / Anniversaries / Birthdays)
+            document.querySelectorAll('.type-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeType = btn.dataset.type;
+                    activeCategory = 'All';
+                    updateTypeTabUI();
+                    renderCategoryPills();
+                    renderDashboard();
+                });
+            });
+
+            // Search input
+            const searchInput = document.getElementById('input-search');
+            const clearSearchBtn = document.getElementById('btn-clear-search');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value;
+                    if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+                    renderDashboard();
+                });
+            }
+            if (clearSearchBtn) {
+                clearSearchBtn.addEventListener('click', () => {
+                    searchQuery = '';
+                    if (searchInput) searchInput.value = '';
+                    clearSearchBtn.classList.add('hidden');
+                    renderDashboard();
+                });
+            }
+
+            // Backup & Sample Controls
+            const exportBtn = document.getElementById('btn-export');
+            const importInput = document.getElementById('input-import');
+            const resetBtn = document.getElementById('btn-reset-samples');
+            const emptySamplesBtn = document.getElementById('btn-empty-samples');
+
+            if (exportBtn) exportBtn.addEventListener('click', handleExportJSON);
+            if (importInput) importInput.addEventListener('change', handleImportJSON);
+            if (resetBtn) resetBtn.addEventListener('click', handleResetSamples);
+            if (emptySamplesBtn) {
+                emptySamplesBtn.addEventListener('click', async () => {
+                    await db.bulkAdd(getDefaultSampleAnniversaries());
+                    await reloadFromDB();
+                    showToast('Sample events loaded!');
+                });
+            }
+
+            try {
+                await db.open();
+                updateStorageStatusBadge();
+                const existing = await db.getAll();
+
+                // Pre-populate with sample anniversaries & birthdays on first load if store is empty
+                let hasSeeded = false;
+                try {
+                    hasSeeded = Boolean(localStorage.getItem('keepsake_seeded_v2') || localStorage.getItem('keepsake_seeded_v1'));
+                } catch (e) {
+                    hasSeeded = false;
+                }
+
+                if (existing.length === 0 && !hasSeeded) {
+                    await db.bulkAdd(getDefaultSampleAnniversaries());
+                    try {
+                        localStorage.setItem('keepsake_seeded_v2', 'true');
+                    } catch (e) {
+                        // Ignore localStorage write blocks in strict sandboxes
+                    }
+                }
+
+                await reloadFromDB();
+            } catch (err) {
+                console.error('Initialization error:', err?.message || err);
+                db.enableFallback(err?.message || 'Initialization fallback');
+                updateStorageStatusBadge();
+                await reloadFromDB();
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
