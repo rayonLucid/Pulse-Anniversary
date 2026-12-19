@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -507,488 +508,622 @@
          * Handles IndexedDB initialization, clean v2 upgrades, blocked/error recovery,
          * and automatic localStorage/in-memory fallback in restricted iframe contexts.
          */
-        class AnniversaryDB {
-            constructor(dbName = 'KeepsakeEventsDB', version = 1) {
-                this.dbName = dbName;
-                this.version = version;
-                this.storeName = 'events';
-                this.fallbackKey = 'keepsake_fallback_records_v2';
-                this.db = null;
-                this.useFallback = false;
-                this.fallbackModeLabel = 'IndexedDB Active';
-                this.memoryRecords = [];
-                this.nextFallbackId = 1;
-            }
 
-            /**
-             * Sanitizes a record so only valid cloneable primitives are persisted,
-             * and strictly omits `id` unless a valid finite numeric ID is provided.
-             */
-            sanitizeRecord(item, { includeId = false } = {}) {
-                const clean = {
-                    type: item && item.type === 'birthday' ? 'birthday' : 'anniversary',
-                    title: String(item?.title || '').trim(),
-                    date: String(item?.date || '').trim(),
-                    category: String(item?.category || 'Other').trim(),
-                    color: String(item?.color || (item?.type === 'birthday' ? 'amber' : 'rose')).trim(),
-                    phone: String(item?.phone || '').replace(/\D/g, ''),  
-                    notes: String(item?.notes || '').trim(),
-                    createdAt: typeof item?.createdAt === 'string' && item.createdAt
-                        ? item.createdAt
-                        : new Date().toISOString()
-                };
+         const SUPABASE_URL = 'https://kdyagajwlqenscmpjprb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_zfMVlurinspYvYRjXQnl7A_KOk7toZw';
 
-                if (item?.updatedAt && typeof item.updatedAt === 'string') {
-                    clean.updatedAt = item.updatedAt;
-                }
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // class AnniversaryDB {
+        //     constructor(dbName = 'KeepsakeEventsDB', version = 1) {
+        //         this.dbName = dbName;
+        //         this.version = version;
+        //         this.storeName = 'events';
+        //         this.fallbackKey = 'keepsake_fallback_records_v2';
+        //         this.db = null;
+        //         this.useFallback = false;
+        //         this.fallbackModeLabel = 'IndexedDB Active';
+        //         this.memoryRecords = [];
+        //         this.nextFallbackId = 1;
+        //     }
 
-                if (includeId && item && item.id !== undefined && item.id !== null && item.id !== '') {
-                    const numId = Number(item.id);
-                    if (Number.isFinite(numId) && numId > 0) {
-                        clean.id = numId;
-                    }
-                }
+        //     /**
+        //      * Sanitizes a record so only valid cloneable primitives are persisted,
+        //      * and strictly omits `id` unless a valid finite numeric ID is provided.
+        //      */
+        //     sanitizeRecord(item, { includeId = false } = {}) {
+        //         const clean = {
+        //             type: item && item.type === 'birthday' ? 'birthday' : 'anniversary',
+        //             title: String(item?.title || '').trim(),
+        //             date: String(item?.date || '').trim(),
+        //             category: String(item?.category || 'Other').trim(),
+        //             color: String(item?.color || (item?.type === 'birthday' ? 'amber' : 'rose')).trim(),
+        //             phone: String(item?.phone || '').replace(/\D/g, ''),  
+        //             notes: String(item?.notes || '').trim(),
+        //             createdAt: typeof item?.createdAt === 'string' && item.createdAt
+        //                 ? item.createdAt
+        //                 : new Date().toISOString()
+        //         };
 
-                return clean;
-            }
+        //         if (item?.updatedAt && typeof item.updatedAt === 'string') {
+        //             clean.updatedAt = item.updatedAt;
+        //         }
 
-            /**
-             * Activates localStorage (or in-memory if localStorage is also blocked) fallback.
-             */
-            enableFallback(reason = '') {
-                if (reason) {
-                    console.warn('Switching Pulse Anniversary Tracker storage to local fallback:', reason);
-                }
-                this.useFallback = true;
-                try {
-                    const raw = localStorage.getItem(this.fallbackKey);
-                    const parsed = raw ? JSON.parse(raw) : [];
-                    this.memoryRecords = Array.isArray(parsed)
-                        ? parsed.map(r => this.sanitizeRecord(r, { includeId: true }))
-                        : [];
-                    const maxId = this.memoryRecords.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0);
-                    this.nextFallbackId = maxId + 1;
-                    this.fallbackModeLabel = 'Local Storage Fallback Active';
-                } catch (e) {
-                    this.memoryRecords = [];
-                    this.nextFallbackId = 1;
-                    this.fallbackModeLabel = 'In-Memory Fallback Active';
-                }
-            }
+        //         if (includeId && item && item.id !== undefined && item.id !== null && item.id !== '') {
+        //             const numId = Number(item.id);
+        //             if (Number.isFinite(numId) && numId > 0) {
+        //                 clean.id = numId;
+        //             }
+        //         }
 
-            persistFallback() {
-                try {
-                    localStorage.setItem(this.fallbackKey, JSON.stringify(this.memoryRecords));
-                } catch (e) {
-                    // Keep working in-memory if localStorage quota/access is restricted
-                }
-            }
+        //         return clean;
+        //     }
 
-            /**
-             * Opens IndexedDB with timeout, onblocked, and SecurityError/InvalidStateError resilience.
-             */
-            async open() {
-                if (this.useFallback) return null;
-                if (this.db) return this.db;
+        //     /**
+        //      * Activates localStorage (or in-memory if localStorage is also blocked) fallback.
+        //      */
+        //     enableFallback(reason = '') {
+        //         if (reason) {
+        //             console.warn('Switching Pulse Anniversary Tracker storage to local fallback:', reason);
+        //         }
+        //         this.useFallback = true;
+        //         try {
+        //             const raw = localStorage.getItem(this.fallbackKey);
+        //             const parsed = raw ? JSON.parse(raw) : [];
+        //             this.memoryRecords = Array.isArray(parsed)
+        //                 ? parsed.map(r => this.sanitizeRecord(r, { includeId: true }))
+        //                 : [];
+        //             const maxId = this.memoryRecords.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0);
+        //             this.nextFallbackId = maxId + 1;
+        //             this.fallbackModeLabel = 'Local Storage Fallback Active';
+        //         } catch (e) {
+        //             this.memoryRecords = [];
+        //             this.nextFallbackId = 1;
+        //             this.fallbackModeLabel = 'In-Memory Fallback Active';
+        //         }
+        //     }
 
-                if (typeof indexedDB === 'undefined') {
-                    this.enableFallback('indexedDB is undefined in this environment');
-                    return null;
-                }
+        //     persistFallback() {
+        //         try {
+        //             localStorage.setItem(this.fallbackKey, JSON.stringify(this.memoryRecords));
+        //         } catch (e) {
+        //             // Keep working in-memory if localStorage quota/access is restricted
+        //         }
+        //     }
 
-                return new Promise((resolve) => {
-                    let settled = false;
-                    const finishWithFallback = (reason) => {
-                        if (settled) return;
-                        settled = true;
-                        this.enableFallback(reason);
-                        resolve(null);
-                    };
+        //     /**
+        //      * Opens IndexedDB with timeout, onblocked, and SecurityError/InvalidStateError resilience.
+        //      */
+        //     async open() {
+        //         if (this.useFallback) return null;
+        //         if (this.db) return this.db;
 
-                    // Guard against hung/blocked open requests in sandboxed frames
-                    const openTimer = setTimeout(() => {
-                        finishWithFallback('IndexedDB open timed out');
-                    }, 1200);
+        //         if (typeof indexedDB === 'undefined') {
+        //             this.enableFallback('indexedDB is undefined in this environment');
+        //             return null;
+        //         }
 
-                    let request;
-                    try {
-                        request = indexedDB.open(this.dbName, this.version);
-                    } catch (err) {
-                        clearTimeout(openTimer);
-                        finishWithFallback(err?.message || 'indexedDB.open threw synchronously');
-                        return;
-                    }
+        //         return new Promise((resolve) => {
+        //             let settled = false;
+        //             const finishWithFallback = (reason) => {
+        //                 if (settled) return;
+        //                 settled = true;
+        //                 this.enableFallback(reason);
+        //                 resolve(null);
+        //             };
 
-                    request.onblocked = () => {
-                        clearTimeout(openTimer);
-                        finishWithFallback('IndexedDB upgrade blocked by another connection');
-                    };
+        //             // Guard against hung/blocked open requests in sandboxed frames
+        //             const openTimer = setTimeout(() => {
+        //                 finishWithFallback('IndexedDB open timed out');
+        //             }, 1200);
 
-                    request.onupgradeneeded = (event) => {
-                        try {
-                            const db = event.target.result;
-                            const tx = event.target.transaction;
-                            let store;
+        //             let request;
+        //             try {
+        //                 request = indexedDB.open(this.dbName, this.version);
+        //             } catch (err) {
+        //                 clearTimeout(openTimer);
+        //                 finishWithFallback(err?.message || 'indexedDB.open threw synchronously');
+        //                 return;
+        //             }
 
-                            if (!db.objectStoreNames.contains(this.storeName)) {
-                                store = db.createObjectStore(this.storeName, {
-                                    keyPath: 'id',
-                                    autoIncrement: true
-                                });
-                                store.createIndex('date', 'date', { unique: false });
-                                store.createIndex('category', 'category', { unique: false });
-                                store.createIndex('type', 'type', { unique: false });
-                            } else {
-                                store = tx.objectStore(this.storeName);
-                                if (!store.indexNames.contains('type')) {
-                                    store.createIndex('type', 'type', { unique: false });
-                                }
-                            }
-                        } catch (upgradeErr) {
-                            console.error('IndexedDB upgrade error:', upgradeErr?.message || upgradeErr);
-                        }
-                    };
+        //             request.onblocked = () => {
+        //                 clearTimeout(openTimer);
+        //                 finishWithFallback('IndexedDB upgrade blocked by another connection');
+        //             };
 
-                    request.onsuccess = (event) => {
-                        clearTimeout(openTimer);
-                        if (settled) return;
-                        settled = true;
-                        this.db = event.target.result;
-                        this.fallbackModeLabel = 'IndexedDB Active';
+        //             request.onupgradeneeded = (event) => {
+        //                 try {
+        //                     const db = event.target.result;
+        //                     const tx = event.target.transaction;
+        //                     let store;
 
-                        this.db.onversionchange = () => {
-                            if (this.db) {
-                                this.db.close();
-                                this.db = null;
-                            }
-                        };
+        //                     if (!db.objectStoreNames.contains(this.storeName)) {
+        //                         store = db.createObjectStore(this.storeName, {
+        //                             keyPath: 'id',
+        //                             autoIncrement: true
+        //                         });
+        //                         store.createIndex('date', 'date', { unique: false });
+        //                         store.createIndex('category', 'category', { unique: false });
+        //                         store.createIndex('type', 'type', { unique: false });
+        //                     } else {
+        //                         store = tx.objectStore(this.storeName);
+        //                         if (!store.indexNames.contains('type')) {
+        //                             store.createIndex('type', 'type', { unique: false });
+        //                         }
+        //                     }
+        //                 } catch (upgradeErr) {
+        //                     console.error('IndexedDB upgrade error:', upgradeErr?.message || upgradeErr);
+        //                 }
+        //             };
 
-                        resolve(this.db);
-                    };
+        //             request.onsuccess = (event) => {
+        //                 clearTimeout(openTimer);
+        //                 if (settled) return;
+        //                 settled = true;
+        //                 this.db = event.target.result;
+        //                 this.fallbackModeLabel = 'IndexedDB Active';
 
-                    request.onerror = (event) => {
-                        clearTimeout(openTimer);
-                        const errMsg = event.target?.error?.message || 'Unknown IndexedDB open error';
-                        console.error('IndexedDB open error:', errMsg);
-                        finishWithFallback(errMsg);
-                    };
-                });
-            }
+        //                 this.db.onversionchange = () => {
+        //                     if (this.db) {
+        //                         this.db.close();
+        //                         this.db = null;
+        //                     }
+        //                 };
 
-            /**
-             * Retrieves all stored anniversary and birthday records.
-             */
-            async getAll() {
-                await this.open();
+        //                 resolve(this.db);
+        //             };
 
-                if (this.useFallback) {
-                    return this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true }));
-                }
+        //             request.onerror = (event) => {
+        //                 clearTimeout(openTimer);
+        //                 const errMsg = event.target?.error?.message || 'Unknown IndexedDB open error';
+        //                 console.error('IndexedDB open error:', errMsg);
+        //                 finishWithFallback(errMsg);
+        //             };
+        //         });
+        //     }
 
-                return new Promise((resolve) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readonly');
-                        const store = tx.objectStore(this.storeName);
-                        const request = store.getAll();
+        //     /**
+        //      * Retrieves all stored anniversary and birthday records.
+        //      */
+        //     async getAll() {
+        //         await this.open();
 
-                        request.onsuccess = () => {
-                            const rows = Array.isArray(request.result) ? request.result : [];
-                            resolve(rows.map(r => this.sanitizeRecord(r, { includeId: true })));
-                        };
-                        request.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Failed to read records';
-                            console.error('IndexedDB getAll error:', errMsg);
-                            this.enableFallback(errMsg);
-                            resolve(this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true })));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB getAll');
-                        resolve(this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true })));
-                    }
-                });
-            }
+        //         if (this.useFallback) {
+        //             return this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true }));
+        //         }
 
-            /**
-             * Alias for getAll() for backward/forward compatibility.
-             */
-            async getAllEvents() {
-                return this.getAll();
-            }
+        //         return new Promise((resolve) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readonly');
+        //                 const store = tx.objectStore(this.storeName);
+        //                 const request = store.getAll();
 
-            /**
-             * Unified save helper: updates if numeric `id` exists, otherwise adds a new record.
-             */
-            async save(item) {
-                const numId = Number(item?.id);
-                if (item && item.id !== undefined && item.id !== null && item.id !== '' && Number.isFinite(numId) && numId > 0) {
-                    return this.update({ ...item, id: numId });
-                }
-                return this.add(item);
-            }
+        //                 request.onsuccess = () => {
+        //                     const rows = Array.isArray(request.result) ? request.result : [];
+        //                     resolve(rows.map(r => this.sanitizeRecord(r, { includeId: true })));
+        //                 };
+        //                 request.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Failed to read records';
+        //                     console.error('IndexedDB getAll error:', errMsg);
+        //                     this.enableFallback(errMsg);
+        //                     resolve(this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true })));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB getAll');
+        //                 resolve(this.memoryRecords.map(r => this.sanitizeRecord(r, { includeId: true })));
+        //             }
+        //         });
+        //     }
 
-            /**
-             * Adds a new record without an `id` property so autoIncrement assigns it cleanly.
-             */
-            async add(item) {
-                await this.open();
-                const cleanItem = this.sanitizeRecord(item, { includeId: false });
+        //     /**
+        //      * Alias for getAll() for backward/forward compatibility.
+        //      */
+        //     async getAllEvents() {
+        //         return this.getAll();
+        //     }
 
-                if (this.useFallback) {
-                    const assignedId = this.nextFallbackId++;
-                    this.memoryRecords.push({ ...cleanItem, id: assignedId });
-                    this.persistFallback();
-                    return assignedId;
-                }
+        //     /**
+        //      * Unified save helper: updates if numeric `id` exists, otherwise adds a new record.
+        //      */
+        //     async save(item) {
+        //         const numId = Number(item?.id);
+        //         if (item && item.id !== undefined && item.id !== null && item.id !== '' && Number.isFinite(numId) && numId > 0) {
+        //             return this.update({ ...item, id: numId });
+        //         }
+        //         return this.add(item);
+        //     }
 
-                return new Promise((resolve, reject) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readwrite');
-                        const store = tx.objectStore(this.storeName);
-                        const request = store.add(cleanItem);
+        //     /**
+        //      * Adds a new record without an `id` property so autoIncrement assigns it cleanly.
+        //      */
+        //     async add(item) {
+        //         await this.open();
+        //         const cleanItem = this.sanitizeRecord(item, { includeId: false });
 
-                        request.onsuccess = () => resolve(request.result);
-                        request.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Failed to add record';
-                            console.error('IndexedDB add error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                        tx.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Transaction failed while adding record';
-                            console.error('IndexedDB add tx error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB add');
-                        const assignedId = this.nextFallbackId++;
-                        this.memoryRecords.push({ ...cleanItem, id: assignedId });
-                        this.persistFallback();
-                        resolve(assignedId);
-                    }
-                });
-            }
+        //         if (this.useFallback) {
+        //             const assignedId = this.nextFallbackId++;
+        //             this.memoryRecords.push({ ...cleanItem, id: assignedId });
+        //             this.persistFallback();
+        //             return assignedId;
+        //         }
 
-            /**
-             * Updates an existing record by valid numeric `id`.
-             */
-            async update(item) {
-                await this.open();
-                const updatedItem = this.sanitizeRecord(
-                    { ...item, updatedAt: new Date().toISOString() },
-                    { includeId: true }
-                );
+        //         return new Promise((resolve, reject) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readwrite');
+        //                 const store = tx.objectStore(this.storeName);
+        //                 const request = store.add(cleanItem);
 
-                if (!updatedItem.id) {
-                    return this.add(updatedItem);
-                }
+        //                 request.onsuccess = () => resolve(request.result);
+        //                 request.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Failed to add record';
+        //                     console.error('IndexedDB add error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //                 tx.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Transaction failed while adding record';
+        //                     console.error('IndexedDB add tx error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB add');
+        //                 const assignedId = this.nextFallbackId++;
+        //                 this.memoryRecords.push({ ...cleanItem, id: assignedId });
+        //                 this.persistFallback();
+        //                 resolve(assignedId);
+        //             }
+        //         });
+        //     }
 
-                if (this.useFallback) {
-                    const idx = this.memoryRecords.findIndex(r => Number(r.id) === updatedItem.id);
-                    if (idx !== -1) {
-                        this.memoryRecords[idx] = updatedItem;
-                    } else {
-                        this.memoryRecords.push(updatedItem);
-                    }
-                    this.persistFallback();
-                    return updatedItem.id;
-                }
+        //     /**
+        //      * Updates an existing record by valid numeric `id`.
+        //      */
+        //     async update(item) {
+        //         await this.open();
+        //         const updatedItem = this.sanitizeRecord(
+        //             { ...item, updatedAt: new Date().toISOString() },
+        //             { includeId: true }
+        //         );
 
-                return new Promise((resolve, reject) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readwrite');
-                        const store = tx.objectStore(this.storeName);
-                        const request = store.put(updatedItem);
+        //         if (!updatedItem.id) {
+        //             return this.add(updatedItem);
+        //         }
 
-                        request.onsuccess = () => resolve(request.result);
-                        request.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Failed to update record';
-                            console.error('IndexedDB update error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                        tx.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Transaction failed while updating record';
-                            console.error('IndexedDB update tx error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB update');
-                        const idx = this.memoryRecords.findIndex(r => Number(r.id) === updatedItem.id);
-                        if (idx !== -1) this.memoryRecords[idx] = updatedItem;
-                        else this.memoryRecords.push(updatedItem);
-                        this.persistFallback();
-                        resolve(updatedItem.id);
-                    }
-                });
-            }
+        //         if (this.useFallback) {
+        //             const idx = this.memoryRecords.findIndex(r => Number(r.id) === updatedItem.id);
+        //             if (idx !== -1) {
+        //                 this.memoryRecords[idx] = updatedItem;
+        //             } else {
+        //                 this.memoryRecords.push(updatedItem);
+        //             }
+        //             this.persistFallback();
+        //             return updatedItem.id;
+        //         }
 
-            /**
-             * Deletes a single record by id.
-             */
-            async delete(id) {
-                await this.open();
-                const targetId = Number(id);
+        //         return new Promise((resolve, reject) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readwrite');
+        //                 const store = tx.objectStore(this.storeName);
+        //                 const request = store.put(updatedItem);
 
-                if (this.useFallback) {
-                    this.memoryRecords = this.memoryRecords.filter(r => Number(r.id) !== targetId);
-                    this.persistFallback();
-                    return true;
-                }
+        //                 request.onsuccess = () => resolve(request.result);
+        //                 request.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Failed to update record';
+        //                     console.error('IndexedDB update error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //                 tx.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Transaction failed while updating record';
+        //                     console.error('IndexedDB update tx error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB update');
+        //                 const idx = this.memoryRecords.findIndex(r => Number(r.id) === updatedItem.id);
+        //                 if (idx !== -1) this.memoryRecords[idx] = updatedItem;
+        //                 else this.memoryRecords.push(updatedItem);
+        //                 this.persistFallback();
+        //                 resolve(updatedItem.id);
+        //             }
+        //         });
+        //     }
 
-                return new Promise((resolve, reject) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readwrite');
-                        const store = tx.objectStore(this.storeName);
-                        const request = store.delete(targetId);
+        //     /**
+        //      * Deletes a single record by id.
+        //      */
+        //     async delete(id) {
+        //         await this.open();
+        //         const targetId = Number(id);
 
-                        request.onsuccess = () => resolve(true);
-                        request.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Failed to delete record';
-                            console.error('IndexedDB delete error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB delete');
-                        this.memoryRecords = this.memoryRecords.filter(r => Number(r.id) !== targetId);
-                        this.persistFallback();
-                        resolve(true);
-                    }
-                });
-            }
+        //         if (this.useFallback) {
+        //             this.memoryRecords = this.memoryRecords.filter(r => Number(r.id) !== targetId);
+        //             this.persistFallback();
+        //             return true;
+        //         }
 
-            /**
-             * Clears all records in the object store.
-             */
-            async clearAll() {
-                await this.open();
+        //         return new Promise((resolve, reject) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readwrite');
+        //                 const store = tx.objectStore(this.storeName);
+        //                 const request = store.delete(targetId);
 
-                if (this.useFallback) {
-                    this.memoryRecords = [];
-                    this.persistFallback();
-                    return true;
-                }
+        //                 request.onsuccess = () => resolve(true);
+        //                 request.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Failed to delete record';
+        //                     console.error('IndexedDB delete error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB delete');
+        //                 this.memoryRecords = this.memoryRecords.filter(r => Number(r.id) !== targetId);
+        //                 this.persistFallback();
+        //                 resolve(true);
+        //             }
+        //         });
+        //     }
 
-                return new Promise((resolve, reject) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readwrite');
-                        const store = tx.objectStore(this.storeName);
-                        const request = store.clear();
+        //     /**
+        //      * Clears all records in the object store.
+        //      */
+        //     async clearAll() {
+        //         await this.open();
 
-                        request.onsuccess = () => resolve(true);
-                        request.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Failed to clear records';
-                            console.error('IndexedDB clearAll error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB clearAll');
-                        this.memoryRecords = [];
-                        this.persistFallback();
-                        resolve(true);
-                    }
-                });
-            }
+        //         if (this.useFallback) {
+        //             this.memoryRecords = [];
+        //             this.persistFallback();
+        //             return true;
+        //         }
 
-            /**
-             * Alias for clearAll().
-             */
-            async clear() {
-                return this.clearAll();
-            }
+        //         return new Promise((resolve, reject) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readwrite');
+        //                 const store = tx.objectStore(this.storeName);
+        //                 const request = store.clear();
 
-            /**
-             * Bulk inserts an array of sanitized records (used for sample data & JSON import).
-             */
-            async bulkAdd(items) {
-                await this.open();
+        //                 request.onsuccess = () => resolve(true);
+        //                 request.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Failed to clear records';
+        //                     console.error('IndexedDB clearAll error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB clearAll');
+        //                 this.memoryRecords = [];
+        //                 this.persistFallback();
+        //                 resolve(true);
+        //             }
+        //         });
+        //     }
 
-                if (this.useFallback) {
-                    items.forEach((item) => {
-                        const clean = this.sanitizeRecord(item, { includeId: false });
-                        this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
-                    });
-                    this.persistFallback();
-                    return true;
-                }
+        //     /**
+        //      * Alias for clearAll().
+        //      */
+        //     async clear() {
+        //         return this.clearAll();
+        //     }
 
-                return new Promise((resolve, reject) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readwrite');
-                        const store = tx.objectStore(this.storeName);
+        //     /**
+        //      * Bulk inserts an array of sanitized records (used for sample data & JSON import).
+        //      */
+        //     async bulkAdd(items) {
+        //         await this.open();
 
-                        items.forEach((item) => {
-                            const clean = this.sanitizeRecord(item, { includeId: false });
-                            store.add(clean);
-                        });
+        //         if (this.useFallback) {
+        //             items.forEach((item) => {
+        //                 const clean = this.sanitizeRecord(item, { includeId: false });
+        //                 this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
+        //             });
+        //             this.persistFallback();
+        //             return true;
+        //         }
 
-                        tx.oncomplete = () => resolve(true);
-                        tx.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Bulk add failed';
-                            console.error('IndexedDB bulkAdd error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB bulkAdd');
-                        items.forEach((item) => {
-                            const clean = this.sanitizeRecord(item, { includeId: false });
-                            this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
-                        });
-                        this.persistFallback();
-                        resolve(true);
-                    }
-                });
-            }
+        //         return new Promise((resolve, reject) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readwrite');
+        //                 const store = tx.objectStore(this.storeName);
 
-            /**
-             * Bulk upserts records (preserves numeric IDs if present, otherwise auto-increments).
-             */
-            async bulkPut(items) {
-                await this.open();
+        //                 items.forEach((item) => {
+        //                     const clean = this.sanitizeRecord(item, { includeId: false });
+        //                     store.add(clean);
+        //                 });
 
-                if (this.useFallback) {
-                    items.forEach((item) => {
-                        const clean = this.sanitizeRecord(item, { includeId: true });
-                        if (clean.id) {
-                            const idx = this.memoryRecords.findIndex(r => Number(r.id) === clean.id);
-                            if (idx !== -1) {
-                                this.memoryRecords[idx] = clean;
-                            } else {
-                                this.memoryRecords.push(clean);
-                            }
-                            this.nextFallbackId = Math.max(this.nextFallbackId, clean.id + 1);
-                        } else {
-                            this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
-                        }
-                    });
-                    this.persistFallback();
-                    return true;
-                }
+        //                 tx.oncomplete = () => resolve(true);
+        //                 tx.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Bulk add failed';
+        //                     console.error('IndexedDB bulkAdd error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB bulkAdd');
+        //                 items.forEach((item) => {
+        //                     const clean = this.sanitizeRecord(item, { includeId: false });
+        //                     this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
+        //                 });
+        //                 this.persistFallback();
+        //                 resolve(true);
+        //             }
+        //         });
+        //     }
 
-                return new Promise((resolve, reject) => {
-                    try {
-                        const tx = this.db.transaction(this.storeName, 'readwrite');
-                        const store = tx.objectStore(this.storeName);
+        //     /**
+        //      * Bulk upserts records (preserves numeric IDs if present, otherwise auto-increments).
+        //      */
+        //     async bulkPut(items) {
+        //         await this.open();
 
-                        items.forEach((item) => {
-                            const clean = this.sanitizeRecord(item, { includeId: true });
-                            store.put(clean);
-                        });
+        //         if (this.useFallback) {
+        //             items.forEach((item) => {
+        //                 const clean = this.sanitizeRecord(item, { includeId: true });
+        //                 if (clean.id) {
+        //                     const idx = this.memoryRecords.findIndex(r => Number(r.id) === clean.id);
+        //                     if (idx !== -1) {
+        //                         this.memoryRecords[idx] = clean;
+        //                     } else {
+        //                         this.memoryRecords.push(clean);
+        //                     }
+        //                     this.nextFallbackId = Math.max(this.nextFallbackId, clean.id + 1);
+        //                 } else {
+        //                     this.memoryRecords.push({ ...clean, id: this.nextFallbackId++ });
+        //                 }
+        //             });
+        //             this.persistFallback();
+        //             return true;
+        //         }
 
-                        tx.oncomplete = () => resolve(true);
-                        tx.onerror = (event) => {
-                            const errMsg = event.target?.error?.message || 'Bulk put failed';
-                            console.error('IndexedDB bulkPut error:', errMsg);
-                            reject(new Error(errMsg));
-                        };
-                    } catch (err) {
-                        this.enableFallback(err?.message || 'Exception during IndexedDB bulkPut');
-                        return this.bulkPut(items).then(resolve).catch(reject);
-                    }
-                });
-            }
-        }
+        //         return new Promise((resolve, reject) => {
+        //             try {
+        //                 const tx = this.db.transaction(this.storeName, 'readwrite');
+        //                 const store = tx.objectStore(this.storeName);
+
+        //                 items.forEach((item) => {
+        //                     const clean = this.sanitizeRecord(item, { includeId: true });
+        //                     store.put(clean);
+        //                 });
+
+        //                 tx.oncomplete = () => resolve(true);
+        //                 tx.onerror = (event) => {
+        //                     const errMsg = event.target?.error?.message || 'Bulk put failed';
+        //                     console.error('IndexedDB bulkPut error:', errMsg);
+        //                     reject(new Error(errMsg));
+        //                 };
+        //             } catch (err) {
+        //                 this.enableFallback(err?.message || 'Exception during IndexedDB bulkPut');
+        //                 return this.bulkPut(items).then(resolve).catch(reject);
+        //             }
+        //         });
+        //     }
+        // }
 
         /**
          * Parses a YYYY-MM-DD string into a local midnight Date object without timezone drift.
          */
+
+         class AnniversaryDB {
+  constructor() {
+    this.table = 'celebrations';
+    this.fallbackModeLabel = 'Supabase Active';
+  }
+
+  sanitizeRecord(item, { includeId = false } = {}) {
+    const clean = {
+      type: item && item.type === 'birthday' ? 'birthday' : 'anniversary',
+      title: String(item?.title || '').trim(),
+      date: String(item?.date || '').trim(),
+      category: String(item?.category || 'Other').trim(),
+      color: String(item?.color || (item?.type === 'birthday' ? 'amber' : 'rose')).trim(),
+      phone: String(item?.phone || '').replace(/\D/g, ''),
+      notes: String(item?.notes || '').trim(),
+    };
+    if (includeId && item?.id && String(item.id).length > 0) {
+      clean.id = item.id;
+    }
+    return clean;
+  }
+
+  /** Compatibility shim: no IndexedDB open needed anymore, just return null */
+  async open() {
+    return null;
+  }
+
+  /** Read all records */
+  async getAll() {
+    const { data, error } = await supabase
+      .from(this.table)
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Supabase getAll error:', error.message);
+      throw new Error(error.message);
+    }
+    return (data || []).map(r => this.sanitizeRecord(r, { includeId: true }));
+  }
+
+  /** Insert one record */
+  async add(item) {
+    const cleanItem = this.sanitizeRecord(item, { includeId: false });
+    const { data, error } = await supabase
+      .from(this.table)
+      .insert(cleanItem)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Supabase add error:', error.message);
+      throw new Error(error.message);
+    }
+    return data.id;
+  }
+
+  /** Update one record */
+  async update(item) {
+    const updatedItem = this.sanitizeRecord(
+      { ...item, updated_at: new Date().toISOString() },
+      { includeId: true }
+    );
+    const id = updatedItem.id;
+    delete updatedItem.id;
+
+    const { error } = await supabase
+      .from(this.table)
+      .update(updatedItem)
+      .eq('id', id);
+
+    if (error) {
+      console.error('Supabase update error:', error.message);
+      throw new Error(error.message);
+    }
+    return id;
+  }
+
+  /** Unified save: with an id → update, without → add */
+  async save(item) {
+    if (item?.id && String(item.id).length > 0) {
+      return this.update(item);
+    }
+    return this.add(item);
+  }
+
+  /** Delete one record */
+  async delete(id) {
+    const { error } = await supabase
+      .from(this.table)
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Supabase delete error:', error.message);
+      throw new Error(error.message);
+    }
+    return true;
+  }
+
+  /** Clear all records (used when resetting sample data) */
+  async clearAll() {
+    const { error } = await supabase
+      .from(this.table)
+      .delete()
+      .neq('id', '00000000-0000-0000-0000-000000000000'); // delete everything
+
+    if (error) {
+      console.error('Supabase clearAll error:', error.message);
+      throw new Error(error.message);
+    }
+    return true;
+  }
+
+  /** Bulk insert (used for seeding samples / importing JSON) */
+  async bulkAdd(items) {
+    const cleanItems = items.map(item => this.sanitizeRecord(item, { includeId: false }));
+    const { error } = await supabase
+      .from(this.table)
+      .insert(cleanItems);
+
+    if (error) {
+      console.error('Supabase bulkAdd error:', error.message);
+      throw new Error(error.message);
+    }
+    return true;
+  }
+}
         function parseLocalDate(dateStr) {
             const parts = String(dateStr || '').split('-').map(Number);
             if (parts.length !== 3 || parts.some(isNaN)) {
@@ -1114,8 +1249,8 @@ function getDayKey(d) {
     if (badges.length === 0) return;
 
     badges.forEach(el => {
-        const id = Number(el.dataset.daysBadge);
-        const item = allAnniversaries.find(a => Number(a.id) === id);
+        const id = el.dataset.daysBadge;
+        const item = allAnniversaries.find(a => a.id === id);
         if (!item) return;
 
         const fresh = calculateAnniversaryMetrics(item);
@@ -1743,7 +1878,7 @@ function buildWhatsAppUrl(phone, message) {
         let waTargetId = null;
 
 window.openWhatsAppComposer = function(id) {
-    const item = allAnniversaries.find(a => Number(a.id) === Number(id));
+    const item = allAnniversaries.find(a => a.id=== id);
     if (!item) return;
 
     waTargetId = Number(item.id);
@@ -1784,7 +1919,7 @@ function sendViaWhatsApp() {
 
     // Persist the number in the background if it changed
     if (targetId !== null) {
-        const item = allAnniversaries.find(a => Number(a.id) === Number(targetId));
+        const item = allAnniversaries.find(a => a.id === targetId);
         if (item && cleanedPhone !== (item.phone || '')) {
             (async () => {
                 try {
@@ -1915,7 +2050,7 @@ async function copyWhatsAppMessage() {
         }
 
         window.openEditModal = function(id) {
-            const item = allAnniversaries.find(a => a.id === Number(id));
+            const item = allAnniversaries.find(a => a.id === id);
             const modalBackdrop = document.getElementById('modal-backdrop');
             if (!item || !modalBackdrop) return;
 
@@ -1987,23 +2122,30 @@ async function copyWhatsAppMessage() {
             updateStorageStatusBadge();
             renderDashboard();
         }
+function updateStorageStatusBadge() {
+  const statusEl = document.getElementById('db-status');
+  if (!statusEl) return;
+  statusEl.innerHTML = `
+    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    <span>Supabase Connected</span>
+  `;
+}
+        // function updateStorageStatusBadge() {
+        //     const statusEl = document.getElementById('db-status');
+        //     if (!statusEl) return;
 
-        function updateStorageStatusBadge() {
-            const statusEl = document.getElementById('db-status');
-            if (!statusEl) return;
-
-            if (db.useFallback) {
-                statusEl.innerHTML = `
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                    <span class="text-amber-700 font-medium">${escapeHTML(db.fallbackModeLabel)}</span>
-                `;
-            } else {
-                statusEl.innerHTML = `
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>${escapeHTML(db.fallbackModeLabel)}</span>
-                `;
-            }
-        }
+        //     if (db.useFallback) {
+        //         statusEl.innerHTML = `
+        //             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        //             <span class="text-amber-700 font-medium">${escapeHTML(db.fallbackModeLabel)}</span>
+        //         `;
+        //     } else {
+        //         statusEl.innerHTML = `
+        //             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        //             <span>${escapeHTML(db.fallbackModeLabel)}</span>
+        //         `;
+        //     }
+        // }
 
         async function handleFormSubmit(e) {
             e.preventDefault();
@@ -2051,7 +2193,7 @@ async function copyWhatsAppMessage() {
 
             try {
                 if (editingId !== null) {
-                    const existingRecord = allAnniversaries.find(a => Number(a.id) === editingId);
+                    const existingRecord = allAnniversaries.find(a => a.id === editingId);
                     payload.id = editingId;
                     if (existingRecord?.createdAt) {
                         payload.createdAt = existingRecord.createdAt;
@@ -2089,7 +2231,7 @@ async function copyWhatsAppMessage() {
         }
 
         window.handleDeleteAnniversary = async function(id) {
-            const item = allAnniversaries.find(a => a.id === Number(id));
+            const item = allAnniversaries.find(a => a.id === id);
             if (!item) return;
 
             const labelWord = item.type === 'birthday' ? 'Birthday' : 'Anniversary';
@@ -2391,15 +2533,19 @@ closeModal();
             try {
                 await db.open();
                 updateStorageStatusBadge();
-                const existing = await db.getAll();
+              const existing = await db.getAll();
+if (existing.length === 0) {
+  await db.bulkAdd(getDefaultSampleAnniversaries());
+}
+await reloadFromDB();
 
                 // Pre-populate with sample anniversaries & birthdays on first load if store is empty
-                let hasSeeded = false;
-                try {
-                    hasSeeded = Boolean(localStorage.getItem('keepsake_seeded_v2') || localStorage.getItem('keepsake_seeded_v1'));
-                } catch (e) {
-                    hasSeeded = false;
-                }
+                // let hasSeeded = false;
+                // try {
+                //     hasSeeded = Boolean(localStorage.getItem('keepsake_seeded_v2') || localStorage.getItem('keepsake_seeded_v1'));
+                // } catch (e) {
+                //     hasSeeded = false;
+                // }
 
                 if (existing.length === 0 && !hasSeeded) {
                     await db.bulkAdd(getDefaultSampleAnniversaries());
